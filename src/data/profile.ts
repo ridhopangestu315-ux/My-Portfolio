@@ -23,15 +23,92 @@ export const PROFILE_DATA: ProfileData = {
     '[Engineering Perspective Placeholder] Document how you approach software engineering, systems thinking, and interface structure without fabricated claims.',
     '[Current Direction Placeholder] Share what you are actively studying and building next.',
   ],
+  aboutExplorer: {
+    eyebrow: 'ABOUT · THE EXPLORER',
+    headlinePrimary: 'ABOUT',
+    headlineSecondaryPrefix: 'THE',
+    headlineSecondaryAccent: 'EXPLORER.',
+    // Editable placeholder intro — customize with your verified personal bio in src/data/profile.ts
+    bio: 'A curious builder who enjoys turning ideas into useful, thoughtful, and well-crafted digital experiences.',
+    isBioPlaceholder: true,
+    // Set to '/assets/resume.pdf' (or external link) when your verified resume is ready
+    resumeUrl: null,
+    resumeLabel: 'VIEW RESUME',
+    contactLabel: 'GET IN TOUCH',
+    // Editable reference traits — confirm or customize in src/data/profile.ts
+    traits: [
+      {
+        id: 'curious',
+        icon: 'rocket',
+        title: 'Curious',
+        description: 'Always learning new things',
+        isPlaceholder: true,
+      },
+      {
+        id: 'analytical',
+        icon: 'layers',
+        title: 'Analytical',
+        description: 'Solving problems with logic',
+        isPlaceholder: true,
+      },
+      {
+        id: 'detail-oriented',
+        icon: 'precision',
+        title: 'Detail-oriented',
+        description: 'Crafting with care and purpose',
+        isPlaceholder: true,
+      },
+    ],
+    background: {
+      heading: 'MY BACKGROUND',
+      // Verified academic identity
+      status: 'Informatics Student',
+      institution: 'Institut Teknologi Adhi Tama Surabaya (ITATS)',
+      // Editable learning focus — customize in src/data/profile.ts
+      focusDescription:
+        'Currently focusing on software development, with a strong interest in building digital products that are functional, intuitive, and meaningful.',
+      isFocusPlaceholder: true,
+    },
+    interests: {
+      heading: 'MY INTERESTS',
+      // Centralized editable interest categories
+      items: [
+        {
+          id: 'software-development',
+          icon: 'code',
+          label: 'Software Development',
+          isPlaceholder: true,
+        },
+        {
+          id: 'ui-ux-design',
+          icon: 'hexagon',
+          label: 'UI/UX Design',
+          isPlaceholder: true,
+        },
+        {
+          id: 'product-building',
+          icon: 'cube',
+          label: 'Product Building',
+          isPlaceholder: true,
+        },
+        {
+          id: 'technology-innovation',
+          icon: 'pulse',
+          label: 'Technology & Innovation',
+          isPlaceholder: true,
+        },
+      ],
+    },
+  },
   educationSummary: {
-    degree: 'Bachelor of Informatics (Undergraduate)',
-    institution: '[University / Institution Name]',
-    period: '[Start Year] — Present',
+    degree: 'Informatics Student',
+    institution: 'Institut Teknologi Adhi Tama Surabaya (ITATS)',
+    period: '[Academic Period]',
     focusAreas: [
-      'Algorithms & Data Structures',
-      'Software Engineering',
-      'Human-Computer Interaction',
-      'Database Systems',
+      'Software Development',
+      'UI/UX Design',
+      'Product Building',
+      'Technology & Innovation',
     ],
   },
   technicalInterests: [

@@ -228,6 +228,26 @@
   animation: orbit-slow-spin 42s linear infinite;
 }
 
+.animate-orbit-halo-slow {
+  animation: orbit-slow-spin 96s linear infinite;
+}
+
+@keyframes halo-ambient-breathe {
+  0%,
+  100% {
+    opacity: 0.78;
+    transform: scale(1);
+  }
+  50% {
+    opacity: 1;
+    transform: scale(1.03);
+  }
+}
+
+.animate-halo-breathe {
+  animation: halo-ambient-breathe 9s ease-in-out infinite;
+}
+
 @keyframes star-twinkle {
   0%,
   100% {
@@ -364,6 +384,8 @@
   .animate-solar-pulse,
   .animate-solar-surface,
   .animate-orbit-spin,
+  .animate-orbit-halo-slow,
+  .animate-halo-breathe,
   .animate-star-twinkle,
   .animate-satellite-drift,
   .animate-float-a,

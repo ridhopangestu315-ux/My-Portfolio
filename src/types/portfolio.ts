@@ -22,6 +22,49 @@ export interface PhilosophyPrinciple {
   body: string;
 }
 
+export type TraitIconId = 'rocket' | 'layers' | 'precision';
+
+export interface PersonalTrait {
+  id: string;
+  icon: TraitIconId;
+  title: string;
+  description: string;
+  isPlaceholder?: boolean;
+}
+
+export type InterestIconId = 'code' | 'hexagon' | 'cube' | 'pulse';
+
+export interface InterestCardItem {
+  id: string;
+  icon: InterestIconId;
+  label: string;
+  isPlaceholder?: boolean;
+}
+
+export interface AboutExplorerData {
+  eyebrow: string;
+  headlinePrimary: string;
+  headlineSecondaryPrefix: string;
+  headlineSecondaryAccent: string;
+  bio: string;
+  isBioPlaceholder?: boolean;
+  resumeUrl: string | null;
+  resumeLabel: string;
+  contactLabel: string;
+  traits: PersonalTrait[];
+  background: {
+    heading: string;
+    status: string;
+    institution: string;
+    focusDescription: string;
+    isFocusPlaceholder?: boolean;
+  };
+  interests: {
+    heading: string;
+    items: InterestCardItem[];
+  };
+}
+
 export interface SocialLink {
   id: string;
   label: string;
@@ -41,6 +84,7 @@ export interface ProfileData {
   heroStatement: string;
   aboutLead: string;
   aboutParagraphs: string[];
+  aboutExplorer: AboutExplorerData;
   educationSummary: {
     degree: string;
     institution: string;

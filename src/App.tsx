@@ -75,7 +75,12 @@ const PortfolioShell: React.FC = () => {
 
     switch (matchedStation.id) {
       case 'about':
-        return <AboutSection />;
+        return (
+          <AboutSection
+            onNavigate={handleNavigate}
+            onOpenOrbit={() => setIsOrbitOpen(true)}
+          />
+        );
       case 'works':
         return <ProjectsSection />;
       case 'skills':
