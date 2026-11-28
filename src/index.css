@@ -1,0 +1,377 @@
+@import "tailwindcss";
+
+:root,
+[data-theme="dark"] {
+  --bg-primary: #0b1020;
+  --bg-elevated: #111a33;
+  --bg-surface: #162140;
+  --bg-surface-hover: #1e2c52;
+  --bg-overlay: rgba(8, 13, 27, 0.86);
+  --bg-glass: rgba(17, 26, 51, 0.74);
+
+  --text-primary: #e8e6df;
+  --text-secondary: #b9c2d6;
+  --text-muted: #8f9bb8;
+
+  --solar-gold: #f5c15c;
+  --solar-bright: #f8ce74;
+  --solar-soft: rgba(245, 193, 92, 0.16);
+  --solar-line: rgba(245, 193, 92, 0.48);
+  --on-solar: #0b1020;
+
+  --accent: #7898ff;
+  --accent-strong: #547bff;
+  --accent-violet: #a794ff;
+  --accent-cta: #547bff;
+  --accent-cta-hover: #4068f2;
+  --on-accent: #ffffff;
+  --accent-soft: rgba(84, 123, 255, 0.16);
+  --accent-line: rgba(120, 152, 255, 0.42);
+  --danger: #ff7b7b;
+
+  --border-subtle: rgba(232, 230, 223, 0.11);
+  --border-strong: rgba(232, 230, 223, 0.24);
+  --grid-line: rgba(180, 188, 208, 0.055);
+  --orbit-track: rgba(158, 182, 224, 0.34);
+  --orbit-track-soft: rgba(134, 160, 206, 0.22);
+  --orbit-track-warm: rgba(245, 193, 92, 0.3);
+
+  --ring-track: rgba(232, 230, 223, 0.18);
+  --ring-inner: rgba(245, 193, 92, 0.22);
+  --shadow-orbit: 0 24px 90px rgba(0, 0, 0, 0.72);
+  --shadow-subtle: 0 12px 40px rgba(0, 0, 0, 0.45);
+  --shadow-solar: 0 0 60px rgba(245, 193, 92, 0.44), 0 0 140px rgba(245, 193, 92, 0.22);
+
+  color-scheme: dark;
+}
+
+[data-theme="light"] {
+  --bg-primary: #f7f3e9;
+  --bg-elevated: #e9dcc5;
+  --bg-surface: #fbf8f1;
+  --bg-surface-hover: #e5d6bc;
+  --bg-overlay: rgba(247, 243, 233, 0.88);
+  --bg-glass: rgba(251, 248, 241, 0.84);
+
+  --text-primary: #0e1b2d;
+  --text-secondary: #2e3d56;
+  --text-muted: #525f77;
+
+  --solar-gold: #9a6518;
+  --solar-bright: #f2be5c;
+  --solar-soft: rgba(201, 151, 75, 0.16);
+  --solar-line: rgba(182, 134, 62, 0.46);
+  --on-solar: #0e1b2d;
+
+  --accent: #2c4ec4;
+  --accent-strong: #1e3fb0;
+  --accent-violet: #5a42c4;
+  --accent-cta: #2c4ec4;
+  --accent-cta-hover: #1e3fb0;
+  --on-accent: #ffffff;
+  --accent-soft: rgba(44, 78, 196, 0.11);
+  --accent-line: rgba(44, 78, 196, 0.36);
+  --danger: #b91c1c;
+
+  --border-subtle: rgba(14, 27, 45, 0.12);
+  --border-strong: rgba(14, 27, 45, 0.24);
+  --grid-line: rgba(14, 27, 45, 0.05);
+  --orbit-track: rgba(164, 124, 68, 0.34);
+  --orbit-track-soft: rgba(138, 106, 66, 0.22);
+  --orbit-track-warm: rgba(201, 151, 75, 0.42);
+
+  --ring-track: rgba(14, 27, 45, 0.18);
+  --ring-inner: rgba(164, 124, 68, 0.24);
+  --shadow-orbit: 0 24px 70px rgba(14, 27, 45, 0.14);
+  --shadow-subtle: 0 12px 36px rgba(14, 27, 45, 0.08);
+  --shadow-solar: 0 0 52px rgba(242, 186, 78, 0.48), 0 0 120px rgba(201, 151, 75, 0.24);
+
+  color-scheme: light;
+}
+
+@layer base {
+  html {
+    background-color: var(--bg-primary);
+    color: var(--text-primary);
+    font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+    scroll-behavior: smooth;
+    overflow-x: hidden;
+  }
+
+  body {
+    background-color: var(--bg-primary);
+    color: var(--text-primary);
+    min-height: 100dvh;
+    overflow-x: hidden;
+    transition: background-color 420ms cubic-bezier(0.22, 1, 0.36, 1),
+      color 420ms cubic-bezier(0.22, 1, 0.36, 1);
+  }
+
+  ::selection {
+    background-color: var(--solar-bright);
+    color: #070914;
+  }
+}
+
+/* Smooth theme transition utility applied across structural shells */
+.theme-transition {
+  transition:
+    background-color 420ms cubic-bezier(0.22, 1, 0.36, 1),
+    color 380ms cubic-bezier(0.22, 1, 0.36, 1),
+    border-color 380ms cubic-bezier(0.22, 1, 0.36, 1),
+    fill 380ms cubic-bezier(0.22, 1, 0.36, 1),
+    stroke 380ms cubic-bezier(0.22, 1, 0.36, 1),
+    box-shadow 420ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.font-display {
+  font-family: 'Space Grotesk', -apple-system, BlinkMacSystemFont, sans-serif;
+}
+
+.font-editorial {
+  font-family: 'Instrument Serif', Georgia, serif;
+}
+
+.font-mono-tech {
+  font-family: 'JetBrains Mono', ui-monospace, SFMono-Regular, monospace;
+}
+
+/* Restrained cosmic glass surface */
+.cosmic-glass {
+  background-color: var(--bg-glass);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+}
+
+/* Editorial hairline dividers */
+.hairline-t {
+  border-top: 1px solid var(--border-subtle);
+}
+
+.hairline-b {
+  border-bottom: 1px solid var(--border-subtle);
+}
+
+.hairline-l {
+  border-left: 1px solid var(--border-subtle);
+}
+
+.hairline-r {
+  border-right: 1px solid var(--border-subtle);
+}
+
+.hairline-all {
+  border: 1px solid var(--border-subtle);
+}
+
+/* Custom restrained scrollbar */
+::-webkit-scrollbar {
+  width: 6px;
+  height: 6px;
+}
+
+::-webkit-scrollbar-track {
+  background: var(--bg-primary);
+}
+
+::-webkit-scrollbar-thumb {
+  background: var(--border-strong);
+  border-radius: 999px;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: var(--text-muted);
+}
+
+/* Solar corona & orbital ambient animations */
+@keyframes solar-corona-pulse {
+  0%,
+  100% {
+    transform: scale(1);
+    opacity: 0.72;
+  }
+  50% {
+    transform: scale(1.09);
+    opacity: 0.96;
+  }
+}
+
+.animate-solar-pulse {
+  animation: solar-corona-pulse 6.5s cubic-bezier(0.4, 0, 0.2, 1) infinite;
+}
+
+@keyframes solar-surface-drift {
+  from {
+    transform: rotate(0deg) scale(1.18);
+  }
+  to {
+    transform: rotate(360deg) scale(1.18);
+  }
+}
+
+.animate-solar-surface {
+  animation: solar-surface-drift 110s linear infinite;
+}
+
+@keyframes orbit-slow-spin {
+  from {
+    transform: rotate(0deg);
+  }
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+.animate-orbit-spin {
+  animation: orbit-slow-spin 42s linear infinite;
+}
+
+@keyframes star-twinkle {
+  0%,
+  100% {
+    opacity: 0.28;
+    transform: scale(1);
+  }
+  50% {
+    opacity: 0.95;
+    transform: scale(1.25);
+  }
+}
+
+.animate-star-twinkle {
+  animation: star-twinkle var(--twinkle-duration, 5s) ease-in-out var(--twinkle-delay, 0s) infinite;
+}
+
+@keyframes satellite-drift {
+  0%,
+  100% {
+    transform: translate3d(0px, 0px, 0px) rotate(-13deg);
+  }
+  50% {
+    transform: translate3d(7px, -9px, 0px) rotate(-10.5deg);
+  }
+}
+
+.animate-satellite-drift {
+  animation: satellite-drift 19s ease-in-out infinite;
+}
+
+/* Distinct non-uniform organic floating trajectories per planet */
+@keyframes float-drift-a {
+  0%,
+  100% {
+    transform: translate3d(0px, 0px, 0px);
+  }
+  33% {
+    transform: translate3d(6px, -8px, 0px);
+  }
+  66% {
+    transform: translate3d(-4px, -4px, 0px);
+  }
+}
+
+@keyframes float-drift-b {
+  0%,
+  100% {
+    transform: translate3d(0px, 0px, 0px);
+  }
+  40% {
+    transform: translate3d(-7px, 6px, 0px);
+  }
+  75% {
+    transform: translate3d(4px, -5px, 0px);
+  }
+}
+
+@keyframes float-drift-c {
+  0%,
+  100% {
+    transform: translate3d(0px, 0px, 0px);
+  }
+  50% {
+    transform: translate3d(5px, 7px, 0px);
+  }
+}
+
+@keyframes float-drift-d {
+  0%,
+  100% {
+    transform: translate3d(0px, 0px, 0px);
+  }
+  30% {
+    transform: translate3d(-5px, -6px, 0px);
+  }
+  70% {
+    transform: translate3d(6px, 4px, 0px);
+  }
+}
+
+@keyframes float-saturn {
+  0%,
+  100% {
+    transform: translate3d(0px, 0px, 0px) rotate(-11deg);
+  }
+  45% {
+    transform: translate3d(-7px, -9px, 0px) rotate(-9.2deg);
+  }
+  80% {
+    transform: translate3d(4px, -4px, 0px) rotate(-12deg);
+  }
+}
+
+.animate-float-a {
+  animation: float-drift-a var(--float-duration, 23s) ease-in-out var(--float-delay, 0s) infinite;
+}
+
+.animate-float-b {
+  animation: float-drift-b var(--float-duration, 29s) ease-in-out var(--float-delay, 0s) infinite;
+}
+
+.animate-float-c {
+  animation: float-drift-c var(--float-duration, 19s) ease-in-out var(--float-delay, 0s) infinite;
+}
+
+.animate-float-d {
+  animation: float-drift-d var(--float-duration, 31s) ease-in-out var(--float-delay, 0s) infinite;
+}
+
+.animate-float-saturn {
+  animation: float-saturn var(--float-duration, 27s) ease-in-out var(--float-delay, 0s) infinite;
+}
+
+@keyframes signal-ring {
+  0% {
+    transform: scale(0.88);
+    opacity: 0.65;
+  }
+  100% {
+    transform: scale(1.6);
+    opacity: 0;
+  }
+}
+
+.animate-signal-ring {
+  animation: signal-ring 3.2s cubic-bezier(0.22, 1, 0.36, 1) infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+
+  .animate-solar-pulse,
+  .animate-solar-surface,
+  .animate-orbit-spin,
+  .animate-star-twinkle,
+  .animate-satellite-drift,
+  .animate-float-a,
+  .animate-float-b,
+  .animate-float-c,
+  .animate-float-d,
+  .animate-float-saturn,
+  .animate-signal-ring {
+    animation: none;
+  }
+}
