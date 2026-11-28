@@ -4,6 +4,7 @@ import { EditorialReveal } from '../components/EditorialReveal';
 import { ProjectInspectorModal } from '../components/ProjectInspectorModal';
 import { PROJECTS_DATA } from '../data/projects';
 import { ProjectCategory, ProjectItem } from '../types/portfolio';
+import { resolveAssetUrl } from '../utils/assetUrl';
 
 const FILTER_OPTIONS: Array<'ALL' | ProjectCategory> = [
   'ALL',
@@ -24,7 +25,7 @@ const ProjectVisualFrame: React.FC<{
   if (project.image && !imgFailed) {
     return (
       <img
-        src={project.image}
+        src={resolveAssetUrl(project.image)}
         alt={project.imageAlt}
         loading="lazy"
         decoding="async"

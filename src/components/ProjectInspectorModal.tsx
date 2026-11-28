@@ -2,6 +2,7 @@ import React, { useEffect, useRef, useState } from 'react';
 import { AnimatePresence, motion } from 'framer-motion';
 import { ArrowUpRight, Code2, Info, X } from 'lucide-react';
 import { ProjectItem } from '../types/portfolio';
+import { resolveAssetUrl } from '../utils/assetUrl';
 import { acquireBodyScrollLock, getFocusableElements } from '../utils/dialog';
 
 interface ProjectInspectorModalProps {
@@ -168,7 +169,7 @@ export const ProjectInspectorModal: React.FC<ProjectInspectorModalProps> = ({
             <div className="mt-7 overflow-hidden border border-[var(--border-subtle)] bg-[var(--bg-elevated)]">
               {project.image && !imgFailed ? (
                 <img
-                  src={project.image}
+                  src={resolveAssetUrl(project.image)}
                   alt={project.imageAlt}
                   onError={() => setImgFailed(true)}
                   className="aspect-[16/10] w-full object-cover"

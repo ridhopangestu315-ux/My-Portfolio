@@ -4,6 +4,7 @@ import { ArrowUpRight, RotateCcw, RotateCw, Volume2, VolumeX, X } from 'lucide-r
 import { useTheme } from '../context/ThemeContext';
 import { NAV_STATIONS } from '../data/navigation';
 import { NavStation, SectionId } from '../types/portfolio';
+import { resolveAssetUrl } from '../utils/assetUrl';
 import { acquireBodyScrollLock, getFocusableElements } from '../utils/dialog';
 import { orbitAudio } from '../utils/orbitAudio';
 
@@ -101,7 +102,7 @@ const SolarCoreVisual: React.FC<{
         {/* Real NASA SDO AIA 171 solar granulation blended subtly inside the incandescent sphere */}
         {!sunImgError && (
           <img
-            src="/assets/sun.jpg"
+            src={resolveAssetUrl('/assets/sun.jpg')}
             alt=""
             loading="eager"
             decoding="async"

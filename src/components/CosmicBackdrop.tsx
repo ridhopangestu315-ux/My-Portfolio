@@ -1,5 +1,6 @@
 import React, { useState } from 'react';
 import { useTheme } from '../context/ThemeContext';
+import { resolveAssetUrl } from '../utils/assetUrl';
 
 interface CosmicBackdropProps {
   isHome: boolean;
@@ -76,7 +77,7 @@ export const CosmicBackdrop: React.FC<CosmicBackdropProps> = ({ isHome }) => {
       {/* 2. Authentic NASA JWST Carina Nebula Atmospheric Layer (restrained cosmic depth in Dark & Warm Light) */}
       {!nebulaError && (
         <img
-          src="/assets/nebula.jpg"
+          src={resolveAssetUrl('/assets/nebula.jpg')}
           alt=""
           loading="lazy"
           decoding="async"

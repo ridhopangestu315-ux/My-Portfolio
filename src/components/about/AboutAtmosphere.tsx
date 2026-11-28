@@ -1,5 +1,6 @@
 import React, { useState } from 'react';
 import { useTheme } from '../../context/ThemeContext';
+import { resolveAssetUrl } from '../../utils/assetUrl';
 
 interface StarPin {
   id: number;
@@ -67,7 +68,7 @@ export const AboutAtmosphere: React.FC = () => {
           }}
         >
           <img
-            src="/assets/nebula.jpg"
+            src={resolveAssetUrl('/assets/nebula.jpg')}
             alt=""
             loading="eager"
             decoding="async"
@@ -155,7 +156,7 @@ export const AboutAtmosphere: React.FC = () => {
         >
           {!earthFailed && (
             <img
-              src="/assets/planet-earth.jpg"
+              src={resolveAssetUrl('/assets/planet-earth.jpg')}
               alt=""
               loading="lazy"
               decoding="async"

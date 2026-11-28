@@ -1,6 +1,7 @@
 import React, { useState } from 'react';
 import { motion } from 'framer-motion';
 import { useTheme } from '../../context/ThemeContext';
+import { resolveAssetUrl } from '../../utils/assetUrl';
 
 interface ExplorerPortraitProps {
   imageUrl: string | null;
@@ -187,7 +188,7 @@ export const ExplorerPortrait: React.FC<ExplorerPortraitProps> = ({
         >
           {showPhoto ? (
             <img
-              src={imageUrl!}
+              src={resolveAssetUrl(imageUrl!)}
               alt={alt}
               loading="eager"
               decoding="async"

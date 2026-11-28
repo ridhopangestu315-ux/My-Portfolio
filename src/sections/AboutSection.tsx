@@ -19,6 +19,7 @@ import { useTheme } from '../context/ThemeContext';
 import { NAV_STATIONS } from '../data/navigation';
 import { PROFILE_DATA } from '../data/profile';
 import { InterestIconId, NavStation, TraitIconId } from '../types/portfolio';
+import { resolveAssetUrl } from '../utils/assetUrl';
 
 interface AboutSectionProps {
   onNavigate?: (station: NavStation) => void;
@@ -196,7 +197,7 @@ export const AboutSection: React.FC<AboutSectionProps> = ({ onNavigate, onOpenOr
             >
               {about.resumeUrl ? (
                 <a
-                  href={about.resumeUrl}
+                  href={resolveAssetUrl(about.resumeUrl)}
                   target="_blank"
                   rel="noopener noreferrer"
                   data-testid="about-view-resume"

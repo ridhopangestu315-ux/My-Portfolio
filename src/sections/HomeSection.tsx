@@ -5,6 +5,7 @@ import { useTheme } from '../context/ThemeContext';
 import { NAV_STATIONS } from '../data/navigation';
 import { PROFILE_DATA } from '../data/profile';
 import { NavStation } from '../types/portfolio';
+import { resolveAssetUrl } from '../utils/assetUrl';
 
 interface HomeSectionProps {
   onOpenOrbit: () => void;
@@ -85,7 +86,7 @@ const FloatingPlanet: React.FC<{
     >
       {!failed && (
         <img
-          src={src}
+          src={resolveAssetUrl(src)}
           alt=""
           loading="lazy"
           decoding="async"
@@ -126,7 +127,7 @@ const FloatingSaturn: React.FC<{ isDark: boolean }> = ({ isDark }) => {
     >
       {!failed ? (
         <img
-          src="/assets/planet-saturn.png"
+          src={resolveAssetUrl('/assets/planet-saturn.png')}
           alt=""
           loading="lazy"
           decoding="async"
@@ -593,7 +594,7 @@ export const HomeSection: React.FC<HomeSectionProps> = ({ onOpenOrbit, onNavigat
             <div className="animate-satellite-drift relative">
               {!satFailed ? (
                 <img
-                  src="/assets/satellite.png"
+                  src={resolveAssetUrl('/assets/satellite.png')}
                   alt=""
                   loading="lazy"
                   decoding="async"

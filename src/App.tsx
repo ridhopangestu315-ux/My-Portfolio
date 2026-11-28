@@ -145,11 +145,16 @@ const PortfolioShell: React.FC = () => {
   );
 };
 
+const ROUTER_BASENAME =
+  import.meta.env.BASE_URL && import.meta.env.BASE_URL !== '/'
+    ? import.meta.env.BASE_URL.replace(/\/+$/, '')
+    : undefined;
+
 export function App() {
   return (
     <MotionConfig reducedMotion="user">
       <ThemeProvider>
-        <BrowserRouter>
+        <BrowserRouter basename={ROUTER_BASENAME}>
           <PortfolioShell />
         </BrowserRouter>
       </ThemeProvider>
