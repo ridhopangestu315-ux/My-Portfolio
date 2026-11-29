@@ -104,6 +104,7 @@ export interface ProfileData {
     closingStatement: string;
     closingSubnote: string;
     email: string;
+    isEmailPlaceholder?: boolean;
     socials: SocialLink[];
   };
 }
