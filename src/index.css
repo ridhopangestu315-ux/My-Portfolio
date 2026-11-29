@@ -232,6 +232,10 @@
   animation: orbit-slow-spin 96s linear infinite;
 }
 
+.animate-planet-spin {
+  animation: orbit-slow-spin var(--planet-spin-duration, 90s) linear infinite;
+}
+
 @keyframes halo-ambient-breathe {
   0%,
   100% {
@@ -385,6 +389,7 @@
   .animate-solar-surface,
   .animate-orbit-spin,
   .animate-orbit-halo-slow,
+  .animate-planet-spin,
   .animate-halo-breathe,
   .animate-star-twinkle,
   .animate-satellite-drift,
