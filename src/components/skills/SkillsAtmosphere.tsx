@@ -8,126 +8,66 @@ interface AmbientStar {
   top: string;
   size: number;
   opacity: number;
-  tint: 'warm' | 'blue' | 'violet';
+  tint: 'gold' | 'blue' | 'violet';
 }
 
-const SKILLS_BG_STARS: AmbientStar[] = [
-  { id: 1, left: '8%', top: '14%', size: 1.5, opacity: 0.62, tint: 'warm' },
-  { id: 2, left: '19%', top: '8%', size: 1.2, opacity: 0.48, tint: 'blue' },
-  { id: 3, left: '34%', top: '12%', size: 1.8, opacity: 0.72, tint: 'warm' },
-  { id: 4, left: '49%', top: '7%', size: 1.3, opacity: 0.54, tint: 'violet' },
-  { id: 5, left: '64%', top: '11%', size: 1.6, opacity: 0.65, tint: 'blue' },
-  { id: 6, left: '81%', top: '9%', size: 2.0, opacity: 0.76, tint: 'warm' },
-  { id: 7, left: '93%', top: '18%', size: 1.4, opacity: 0.56, tint: 'violet' },
-  { id: 8, left: '5%', top: '52%', size: 1.4, opacity: 0.5, tint: 'blue' },
-  { id: 9, left: '29%', top: '78%', size: 1.6, opacity: 0.58, tint: 'warm' },
-  { id: 10, left: '72%', top: '84%', size: 1.5, opacity: 0.56, tint: 'violet' },
-  { id: 11, left: '92%', top: '68%', size: 1.7, opacity: 0.64, tint: 'blue' },
+const SKILLS_COSMOS_STARS: AmbientStar[] = [
+  { id: 1, left: '7%', top: '13%', size: 1.5, opacity: 0.65, tint: 'gold' },
+  { id: 2, left: '18%', top: '8%', size: 1.2, opacity: 0.5, tint: 'blue' },
+  { id: 3, left: '31%', top: '12%', size: 1.8, opacity: 0.72, tint: 'gold' },
+  { id: 4, left: '46%', top: '7%', size: 1.3, opacity: 0.52, tint: 'violet' },
+  { id: 5, left: '66%', top: '10%', size: 1.5, opacity: 0.6, tint: 'blue' },
+  { id: 6, left: '84%', top: '8%', size: 1.9, opacity: 0.75, tint: 'gold' },
+  { id: 7, left: '93%', top: '20%', size: 1.4, opacity: 0.56, tint: 'violet' },
+  { id: 8, left: '6%', top: '58%', size: 1.4, opacity: 0.52, tint: 'blue' },
+  { id: 9, left: '24%', top: '84%', size: 1.6, opacity: 0.58, tint: 'gold' },
+  { id: 10, left: '89%', top: '74%', size: 1.5, opacity: 0.58, tint: 'blue' },
 ];
 
 /**
- * Dedicated full-bleed cosmic observatory atmosphere exclusively for the Skills (/skills) page.
- * Layers NASA Carina Nebula depth, subtle celestial rings, and balanced Dark/Light illumination
- * without obscuring editorial typography or the 7-cluster Technical Constellation.
+ * Dedicated NASA Real Space Atmosphere for the Skills (/skills — Technical Exploration) page.
+ * Primary Photography: Cassini Jupiter Portrait (Full-Disk Planet)
+ * NASA ID: PIA04866 (NASA/JPL/Space Science Institute)
+ * Source: https://science.nasa.gov/resource/cassini-jupiter-portrait/
+ *
+ * Renders Jupiter as a complete, undistorted full-disk planet floating naturally in deep space
+ * behind the Technical Constellation (`object-contain`, preserved 4:5 natural aspect ratio)
+ * with feathered alpha masking and zero rectangular bounding box seams in both Dark & Light Mode.
  */
 export const SkillsAtmosphere: React.FC = () => {
   const { theme } = useTheme();
   const isDark = theme === 'dark';
-  const [nebulaFailed, setNebulaFailed] = useState(false);
+  const [imgFailed, setImgFailed] = useState(false);
+
+  // Soft elliptical mask aligned precisely to Jupiter's planetary silhouette inside the 4:5 portrait
+  // so outer black corners dissolve smoothly to 0% alpha well before the container edge on every theme.
+  const jupiterMaskStyle: React.CSSProperties = {
+    maskImage:
+      'radial-gradient(ellipse 46% 47% at 53% 50%, rgba(0,0,0,1) 0%, rgba(0,0,0,0.96) 66%, rgba(0,0,0,0.4) 84%, rgba(0,0,0,0) 98%)',
+    WebkitMaskImage:
+      'radial-gradient(ellipse 46% 47% at 53% 50%, rgba(0,0,0,1) 0%, rgba(0,0,0,0.96) 66%, rgba(0,0,0,0.4) 84%, rgba(0,0,0,0) 98%)',
+  };
 
   return (
     <div
       aria-hidden="true"
       data-testid="skills-atmosphere"
+      data-nasa-id="PIA04866"
       className="pointer-events-none fixed inset-0 z-0 overflow-hidden select-none"
     >
-      {/* 1. Deep Navy / Warm Celestial Parchment Base */}
+      {/* 1. Deep Cosmic Navy / Warm Observatory Parchment Base */}
       <div
         className="theme-transition absolute inset-0"
         style={{
           background: isDark
-            ? 'radial-gradient(ellipse 84% 78% at 64% 40%, rgba(20, 32, 68, 0.74) 0%, rgba(9, 14, 32, 0.96) 56%, #050914 100%)'
-            : 'radial-gradient(ellipse 86% 78% at 64% 38%, rgba(246, 232, 200, 0.56) 0%, rgba(247, 243, 233, 0.96) 54%, #e9dec8 100%)',
+            ? 'radial-gradient(ellipse 84% 78% at 54% 48%, #121d3b 0%, #080d20 56%, #040814 100%)'
+            : 'radial-gradient(ellipse 86% 78% at 54% 46%, #f8f3e7 0%, #f3ead8 58%, #e9dec8 100%)',
         }}
       />
 
-      {/* 2. Sweeping Blue-Violet Nebula Field (NASA JWST Carina Nebula) */}
-      {!nebulaFailed && (
-        <div
-          className="absolute inset-0 overflow-hidden"
-          style={{
-            maskImage:
-              'radial-gradient(ellipse 76% 68% at 62% 44%, rgba(0,0,0,0.92) 0%, rgba(0,0,0,0.48) 54%, transparent 86%)',
-            WebkitMaskImage:
-              'radial-gradient(ellipse 76% 68% at 62% 44%, rgba(0,0,0,0.92) 0%, rgba(0,0,0,0.48) 54%, transparent 86%)',
-          }}
-        >
-          <img
-            src={resolveAssetUrl('/assets/nebula.jpg')}
-            alt=""
-            loading="eager"
-            decoding="async"
-            onError={() => setNebulaFailed(true)}
-            className={`h-full w-full scale-110 object-cover transition-opacity duration-700 ${
-              isDark
-                ? 'opacity-[0.28] brightness-[0.86] contrast-[1.16] saturate-[1.15] mix-blend-screen'
-                : 'opacity-[0.07] sepia-[0.4] contrast-[0.95] mix-blend-multiply'
-            }`}
-            style={{
-              transform: 'rotate(-12deg) scale(1.16)',
-              objectPosition: '60% 44%',
-            }}
-          />
-        </div>
-      )}
-
-      {/* 3. Balanced Gold / Blue / Violet Nebula Blooms & Seamless Left Legibility Scrim */}
-      {isDark ? (
-        <>
-          <div
-            className="absolute right-[10%] top-[14%] h-[360px] w-[460px] rounded-full opacity-26 blur-[120px]"
-            style={{
-              background:
-                'radial-gradient(circle, rgba(120, 152, 255, 0.48) 0%, rgba(167, 148, 255, 0.28) 52%, transparent 78%)',
-            }}
-          />
-          <div
-            className="absolute left-[46%] bottom-[12%] h-[320px] w-[420px] rounded-full opacity-24 blur-[120px]"
-            style={{
-              background:
-                'radial-gradient(circle, rgba(245, 193, 92, 0.38) 0%, rgba(167, 148, 255, 0.24) 54%, transparent 78%)',
-            }}
-          />
-          <div
-            className="absolute inset-0"
-            style={{
-              background:
-                'radial-gradient(ellipse 46% 58% at 14% 34%, rgba(5, 9, 20, 0.72) 0%, rgba(5, 9, 20, 0.28) 48%, transparent 76%)',
-            }}
-          />
-        </>
-      ) : (
-        <>
-          <div
-            className="absolute right-[12%] top-[12%] h-[360px] w-[460px] rounded-full opacity-40 blur-[115px]"
-            style={{
-              background:
-                'radial-gradient(circle, rgba(235, 194, 118, 0.46) 0%, rgba(164, 144, 198, 0.14) 58%, transparent 80%)',
-            }}
-          />
-          <div
-            className="absolute left-[18%] bottom-[16%] h-[320px] w-[380px] rounded-full opacity-32 blur-[110px]"
-            style={{
-              background:
-                'radial-gradient(circle, rgba(196, 152, 82, 0.28) 0%, rgba(96, 126, 184, 0.12) 56%, transparent 78%)',
-            }}
-          />
-        </>
-      )}
-
-      {/* 4. Subtle Celestial Starfield & Sweeping Fine Orbital Arc */}
+      {/* 2. Subtle Deep-Space Starfield Behind Jupiter */}
       <div className="absolute inset-0">
-        {SKILLS_BG_STARS.map((star) => (
+        {SKILLS_COSMOS_STARS.map((star) => (
           <span
             key={star.id}
             className="absolute rounded-full"
@@ -136,9 +76,9 @@ export const SkillsAtmosphere: React.FC = () => {
               top: star.top,
               width: `${star.size}px`,
               height: `${star.size}px`,
-              opacity: isDark ? star.opacity : star.opacity * 0.34,
+              opacity: isDark ? star.opacity : star.opacity * 0.3,
               backgroundColor:
-                star.tint === 'warm'
+                star.tint === 'gold'
                   ? isDark
                     ? '#f8ce74'
                     : '#9a6518'
@@ -153,6 +93,83 @@ export const SkillsAtmosphere: React.FC = () => {
           />
         ))}
       </div>
+
+      {/* 3. Authentic Full-Disk Cassini Jupiter Portrait (PIA04866) Floating Naturally in Space */}
+      {/* Uses flexbox positioning (no CSS transform isolation) so mix-blend-screen blends directly with deep navy cosmos */}
+      {!imgFailed && (
+        <div
+          className={`absolute inset-0 flex items-center justify-center px-4 lg:justify-start lg:pl-[25%] xl:pl-[27%] ${
+            isDark ? 'mix-blend-screen' : ''
+          }`}
+        >
+          <div
+            data-testid="skills-jupiter-planet-frame"
+            className="relative flex aspect-[4/5] w-[min(78vw,340px)] items-center justify-center sm:w-[min(64vw,460px)] lg:h-[min(86vh,760px)] lg:w-auto"
+          >
+            {/* Soft Planetary Limb Atmosphere Halo */}
+            <div
+              className="absolute inset-[-8%] rounded-full blur-[68px]"
+              style={{
+                background: isDark
+                  ? 'radial-gradient(circle at 38% 50%, rgba(245, 193, 92, 0.28) 0%, rgba(120, 152, 255, 0.14) 48%, transparent 74%)'
+                  : 'radial-gradient(circle at 40% 50%, rgba(212, 166, 94, 0.24) 0%, rgba(140, 128, 108, 0.08) 48%, transparent 74%)',
+              }}
+            />
+
+            <img
+              src={resolveAssetUrl('/assets/bg-skills-jupiter.jpg')}
+              alt=""
+              loading="eager"
+              decoding="async"
+              onError={() => setImgFailed(true)}
+              data-testid="skills-nasa-bg"
+              className={`relative h-full w-full object-contain transition-opacity duration-700 ${
+                isDark
+                  ? 'opacity-[0.82] brightness-[0.94] contrast-[1.08]'
+                  : 'opacity-[0.34] brightness-[1.06] contrast-[1.04] sepia-[0.14]'
+              }`}
+              style={jupiterMaskStyle}
+            />
+          </div>
+        </div>
+      )}
+
+      {/* 4. Deep Navy / Warm Observatory Readability Scrim (Zero Interference With Text & Skill Nodes) */}
+      {isDark ? (
+        <>
+          <div
+            className="absolute inset-0"
+            style={{
+              background:
+                'linear-gradient(96deg, rgba(4, 8, 20, 0.84) 0%, rgba(6, 11, 26, 0.48) 32%, rgba(8, 13, 30, 0.24) 64%, rgba(4, 8, 20, 0.54) 100%)',
+            }}
+          />
+          <div
+            className="absolute inset-0"
+            style={{
+              background:
+                'linear-gradient(180deg, rgba(4, 8, 20, 0.42) 0%, transparent 22%, rgba(4, 8, 20, 0.24) 76%, rgba(4, 8, 20, 0.74) 100%)',
+            }}
+          />
+        </>
+      ) : (
+        <>
+          <div
+            className="absolute inset-0"
+            style={{
+              background:
+                'linear-gradient(96deg, rgba(248, 243, 233, 0.86) 0%, rgba(247, 242, 232, 0.56) 36%, rgba(245, 238, 224, 0.34) 68%, rgba(247, 242, 231, 0.72) 100%)',
+            }}
+          />
+          <div
+            className="absolute inset-0"
+            style={{
+              background:
+                'linear-gradient(180deg, rgba(248, 243, 233, 0.38) 0%, transparent 24%, rgba(245, 238, 223, 0.66) 100%)',
+            }}
+          />
+        </>
+      )}
     </div>
   );
 };
