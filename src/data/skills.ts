@@ -157,7 +157,9 @@ export const SKILLS_DATA: SkillCategory[] = [
     hubPos: { x: 80, y: 69 },
     connections: [
       [0, 1],
-      [0, 2],
+      [0, 3],
+      [1, 2],
+      [2, 3],
     ],
     items: [
       {
@@ -165,8 +167,8 @@ export const SKILLS_DATA: SkillCategory[] = [
         name: 'Figma',
         description:
           'Digunakan untuk eksplorasi tata letak antarmuka, komposisi visual, dan belajar perancangan desain.',
-        skyPos: { x: 80, y: 76 },
-        focusPos: { x: 50, y: 30 },
+        skyPos: { x: 75, y: 74 },
+        focusPos: { x: 30, y: 32 },
         starSize: 'lg',
       },
       {
@@ -174,8 +176,8 @@ export const SKILLS_DATA: SkillCategory[] = [
         name: 'Canva',
         description:
           'Digunakan untuk menyusun materi visual, presentasi, dan latihan eksplorasi desain grafis.',
-        skyPos: { x: 71, y: 88 },
-        focusPos: { x: 26, y: 70 },
+        skyPos: { x: 89, y: 74 },
+        focusPos: { x: 70, y: 32 },
         starSize: 'md',
       },
       {
@@ -184,7 +186,16 @@ export const SKILLS_DATA: SkillCategory[] = [
         description:
           'Digunakan untuk mengeksplorasi editing dan motion graphics sederhana dalam proses belajar kreatif.',
         skyPos: { x: 89, y: 88 },
-        focusPos: { x: 74, y: 70 },
+        focusPos: { x: 72, y: 72 },
+        starSize: 'md',
+      },
+      {
+        id: 'capcut',
+        name: 'CapCut',
+        description:
+          'Digunakan untuk mempelajari editing video, menyusun konten audiovisual, dan mengeksplorasi kreativitas dalam proses belajar.',
+        skyPos: { x: 75, y: 88 },
+        focusPos: { x: 28, y: 72 },
         starSize: 'md',
       },
     ],
@@ -296,7 +307,7 @@ export const SKILLS_DATA: SkillCategory[] = [
         id: 'matlab',
         name: 'MATLAB',
         description:
-          'Pernah digunakan dalam proses belajar komputasi numerik dan latihan pemodelan matematis.',
+          'Pernah digunakan dalam proses belajar Pengolahan Citra Digital.',
         skyPos: { x: 17, y: 50 },
         focusPos: { x: 50, y: 30 },
         starSize: 'md',
@@ -329,5 +340,5 @@ export const CONSTELLATION_BRIDGES: Array<{ fromSkillId: string; toSkillId: stri
   { fromSkillId: 'react', toSkillId: 'mysql' },
   { fromSkillId: 'python', toSkillId: 'matlab' },
   { fromSkillId: 'github', toSkillId: 'ai-tech-exploration' },
-  { fromSkillId: 'ai-creative-workflow-item', toSkillId: 'canva' },
+  { fromSkillId: 'ai-creative-workflow-item', toSkillId: 'capcut' },
 ];

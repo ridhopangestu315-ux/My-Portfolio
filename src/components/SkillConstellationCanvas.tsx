@@ -79,7 +79,7 @@ const CLUSTER_PILL_POS: Record<SkillCategoryId, { x: number; y: number }> = {
   'programming-languages': { x: 28, y: 6.5 },
   'web-development': { x: 72, y: 7.5 },
   database: { x: 84, y: 40 },
-  'design-editing': { x: 80, y: 66.5 },
+  'design-editing': { x: 82, y: 65.5 },
   'ai-creative-workflow': { x: 50, y: 65.5 },
   'tools-collaboration': { x: 17.5, y: 70.5 },
   'technology-systems': { x: 17.5, y: 40 },
