@@ -1,13 +1,11 @@
 import React, { useMemo, useState } from 'react';
 import { AnimatePresence, motion } from 'framer-motion';
-import { ArrowLeft, ArrowRight, Layers, RotateCcw } from 'lucide-react';
-import { useNavigate } from 'react-router-dom';
+import { Layers, RotateCcw } from 'lucide-react';
 import { EditorialReveal } from '../components/EditorialReveal';
 import { ProjectInspectorModal } from '../components/ProjectInspectorModal';
 import { ProjectExhibitionCard } from '../components/works/ProjectExhibitionCard';
 import { WorksAtmosphere } from '../components/works/WorksAtmosphere';
 import { useTheme } from '../context/ThemeContext';
-import { NAV_STATIONS } from '../data/navigation';
 import { PROJECTS_DATA } from '../data/projects';
 import { ProjectCategory, ProjectItem } from '../types/portfolio';
 
@@ -16,7 +14,6 @@ type FilterValue = 'ALL' | ProjectCategory;
 export const ProjectsSection: React.FC = () => {
   const { theme } = useTheme();
   const isDark = theme === 'dark';
-  const navigate = useNavigate();
 
   const [selectedCategory, setSelectedCategory] = useState<FilterValue>('ALL');
   const [inspectedProject, setInspectedProject] = useState<ProjectItem | null>(null);
@@ -46,13 +43,10 @@ export const ProjectsSection: React.FC = () => {
     return PROJECTS_DATA.filter((project) => project.category === selectedCategory);
   }, [selectedCategory]);
 
-  const prevStation = NAV_STATIONS.find((s) => s.id === 'about');
-  const nextStation = NAV_STATIONS.find((s) => s.id === 'skills');
-
   return (
     <section
       aria-label="Karya"
-      className="relative flex min-h-[100dvh] w-full flex-col justify-between overflow-x-clip px-5 pb-20 pt-24 sm:px-9 sm:pt-28 lg:px-14 lg:pb-24 lg:pt-28"
+      className="relative flex min-h-[calc(100dvh-132px)] w-full flex-col justify-center overflow-x-clip px-5 pb-8 pt-24 sm:px-9 sm:pt-28 lg:px-14 lg:pb-10 lg:pt-28"
     >
       {/* Dedicated Cosmic Project Exhibition Background */}
       <WorksAtmosphere />
@@ -244,77 +238,6 @@ export const ProjectsSection: React.FC = () => {
           </div>
         </div>
       </div>
-
-      {/* Bottom Orbital Station Pager Matching Visual Master Reference (Prev / Position Dots / Next) */}
-      <nav
-        aria-label="Navigasi stasiun Karya"
-        data-testid="works-bottom-nav"
-        className={`relative z-10 mx-auto mt-10 flex w-full max-w-7xl flex-wrap items-center justify-between gap-4 border-t pt-5 ${
-          isDark ? 'border-white/12' : 'border-[var(--border-subtle)]'
-        }`}
-      >
-        {prevStation && (
-          <button
-            type="button"
-            onClick={() => navigate(prevStation.path)}
-            data-testid="works-nav-prev"
-            className="group inline-flex min-h-[40px] cursor-pointer items-center gap-2.5 rounded-full px-2 py-1.5 text-sm font-medium text-[var(--text-secondary)] transition-colors hover:text-[var(--solar-gold)] focus:outline-none focus-visible:ring-2 focus-visible:ring-[var(--solar-gold)]"
-          >
-            <ArrowLeft
-              aria-hidden="true"
-              className="h-4 w-4 text-[var(--solar-gold)] transition-transform duration-200 group-hover:-translate-x-1"
-            />
-            <span>Ke Tentang Saya</span>
-          </button>
-        )}
-
-        {/* Center Orbital Position Indicator Dots (01–06, active 03 Karya) */}
-        <div
-          aria-label="Posisi stasiun: 03 Karya dari 06 stasiun"
-          className="order-3 flex w-full items-center justify-center gap-2.5 sm:order-none sm:w-auto"
-        >
-          {NAV_STATIONS.map((station) => {
-            const isCurrent = station.id === 'works';
-            return (
-              <button
-                key={station.id}
-                type="button"
-                onClick={() => navigate(station.path)}
-                aria-label={`${station.index} ${station.label}`}
-                aria-current={isCurrent ? 'page' : undefined}
-                title={`${station.index} ${station.label}`}
-                className="group flex h-7 w-7 cursor-pointer items-center justify-center rounded-full focus:outline-none focus-visible:ring-2 focus-visible:ring-[var(--solar-gold)]"
-              >
-                <span
-                  aria-hidden="true"
-                  className={`block rounded-full transition-all duration-200 ${
-                    isCurrent
-                      ? 'h-2.5 w-2.5 bg-[var(--solar-bright)] shadow-[0_0_12px_var(--solar-gold)]'
-                      : isDark
-                        ? 'h-1.5 w-1.5 bg-white/30 group-hover:bg-[var(--solar-gold)]'
-                        : 'h-1.5 w-1.5 bg-[var(--text-muted)]/45 group-hover:bg-[var(--solar-gold)]'
-                  }`}
-                />
-              </button>
-            );
-          })}
-        </div>
-
-        {nextStation && (
-          <button
-            type="button"
-            onClick={() => navigate(nextStation.path)}
-            data-testid="works-nav-next"
-            className="group inline-flex min-h-[40px] cursor-pointer items-center gap-2.5 rounded-full px-2 py-1.5 text-sm font-medium text-[var(--text-secondary)] transition-colors hover:text-[var(--solar-gold)] focus:outline-none focus-visible:ring-2 focus-visible:ring-[var(--solar-gold)]"
-          >
-            <span>Ke Keahlian</span>
-            <ArrowRight
-              aria-hidden="true"
-              className="h-4 w-4 text-[var(--solar-gold)] transition-transform duration-200 group-hover:translate-x-1"
-            />
-          </button>
-        )}
-      </nav>
 
       {/* Accessible Cosmic Project Inspector Drawer */}
       <ProjectInspectorModal

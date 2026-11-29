@@ -2,6 +2,7 @@ import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { motion } from 'framer-motion';
 import { ArrowUpRight } from 'lucide-react';
+import { SectionFooterNav } from '../components/SectionFooterNav';
 import { useTheme } from '../context/ThemeContext';
 import { NAV_STATIONS } from '../data/navigation';
 import { PROFILE_DATA } from '../data/profile';
@@ -951,33 +952,8 @@ export const HomeSection: React.FC<HomeSectionProps> = ({ onOpenOrbit, onNavigat
         </motion.nav>
       </div>
 
-      {/* BOTTOM HUD TELEMETRY STRIP (Mobile/Tablet: Master Reference 01/06 Peta Orbit Aktif progress strip; Desktop: full telemetry) */}
-      <div className="pointer-events-auto relative z-10 mt-3 flex flex-wrap items-center justify-between gap-3 border-t border-[var(--border-subtle)]/70 pt-3 sm:mt-4 sm:pt-3.5">
-        {/* Mobile & Tablet (< lg) Master Reference progress bar */}
-        <div className="flex w-full items-center justify-between gap-3 lg:hidden">
-          <span className="font-mono-tech shrink-0 text-[10px] tracking-[0.22em] text-[var(--solar-gold)]">
-            01 / 06
-          </span>
-          <span
-            aria-hidden="true"
-            className="relative h-[2px] flex-1 overflow-hidden bg-[var(--border-subtle)]"
-          >
-            <span className="absolute inset-y-0 left-0 w-1/6 bg-[var(--solar-gold)]" />
-          </span>
-          <span className="font-mono-tech shrink-0 text-[10px] tracking-[0.2em] text-[var(--text-secondary)] uppercase">
-            PETA ORBIT AKTIF
-          </span>
-        </div>
-
-        {/* Desktop (lg+) Telemetry Strip */}
-        <span className="font-mono-tech hidden text-[10px] tracking-[0.22em] text-[var(--text-secondary)] uppercase lg:inline">
-          NAVIGASI ORBIT · BERANDA
-        </span>
-
-        <span className="font-mono-tech hidden text-[10px] tracking-[0.22em] text-[var(--text-secondary)] uppercase lg:inline">
-          KLIK MATAHARI · GESER ATAU GULIR UNTUK MEMUTAR · TEKAN [O]
-        </span>
-      </div>
+      {/* UNIFIED CYCLIC BOTTOM NAVIGATION (Left: Ke Kontak · Center: 6 Dots [01 Active] · Right: Ke Tentang Saya) */}
+      <SectionFooterNav currentSection="home" onNavigate={onNavigate} variant="home" />
     </section>
   );
 };

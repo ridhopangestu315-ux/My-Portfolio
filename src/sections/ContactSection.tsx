@@ -644,16 +644,6 @@ export const ContactSection: React.FC = () => {
           </EditorialReveal>
         </div>
       </div>
-
-      {/* Subtle Cosmic Communication Telemetry Strip Matching Visual Master Reference */}
-      <div className="relative z-10 mx-auto mt-8 flex w-full max-w-7xl flex-wrap items-center justify-between gap-3 border-t border-[var(--border-subtle)]/70 pt-4">
-        <span className="font-mono-tech text-[10px] tracking-[0.22em] text-[var(--text-secondary)] uppercase">
-          NAVIGASI ORBIT · KONTAK
-        </span>
-        <span className="font-mono-tech text-[10px] tracking-[0.22em] text-[var(--text-muted)] uppercase">
-          MARI TERHUBUNG · BERDISKUSI · BERKOLABORASI
-        </span>
-      </div>
     </section>
   );
 };

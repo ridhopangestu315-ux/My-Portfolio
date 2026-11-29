@@ -93,7 +93,7 @@ const renderInterestIcon = (icon: InterestIconId) => {
   }
 };
 
-export const AboutSection: React.FC<AboutSectionProps> = ({ onNavigate, onOpenOrbit }) => {
+export const AboutSection: React.FC<AboutSectionProps> = ({ onNavigate }) => {
   const { theme } = useTheme();
   const isDark = theme === 'dark';
   const [resumeModalOpen, setResumeModalOpen] = useState(false);
@@ -384,29 +384,6 @@ export const AboutSection: React.FC<AboutSectionProps> = ({ onNavigate, onOpenOr
                 ))}
               </ul>
             </motion.article>
-          </div>
-
-          {/* BOTTOM TELEMETRY BAR (Consistent with ORBIT Solar Navigation HUD) */}
-          <div className="mt-5 flex flex-wrap items-center justify-between gap-2 border-t border-[var(--border-subtle)]/70 pt-3">
-            <span className="font-mono-tech text-[10px] tracking-[0.22em] text-[var(--text-muted)] uppercase">
-              NAVIGASI ORBIT · TENTANG SAYA
-            </span>
-
-            {onOpenOrbit ? (
-              <button
-                type="button"
-                onClick={onOpenOrbit}
-                aria-label="Buka Navigasi Radial Orbit (Pintasan: O)"
-                title="Buka Orbit (O)"
-                className="font-mono-tech cursor-pointer text-[10px] tracking-[0.18em] text-[var(--text-muted)] uppercase transition-colors hover:text-[var(--solar-gold)] focus:outline-none focus-visible:ring-2 focus-visible:ring-[var(--solar-gold)]"
-              >
-                GESER ATAU GULIR UNTUK MENJELAJAH · TEKAN [O] UNTUK ORBIT
-              </button>
-            ) : (
-              <span className="font-mono-tech text-[10px] tracking-[0.18em] text-[var(--text-muted)] uppercase">
-                GESER ATAU GULIR UNTUK MENJELAJAH · TEKAN [O] UNTUK ORBIT
-              </span>
-            )}
           </div>
         </div>
       </div>
