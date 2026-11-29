@@ -9,6 +9,7 @@ import {
   EARTH_MOON_CONFIG,
   SOLAR_PLANETS,
   SolarPlanetConfig,
+  SolarStageBounds,
   computeLunarOrbitRadii,
   computeOrbitPoint,
   computeSolarViewportGeometry,
@@ -71,13 +72,13 @@ function computeEditorialSafeOpacity(
       factor = Math.min(factor, 0.35 + 0.65 * (1 - smoothstep(height - 64, height - 16, y)));
     }
   } else {
-    // Tablet & Mobile: protect upper editorial hero copy & CTA zone
-    const heroLimitY = height * 0.48;
-    if (y < heroLimitY) {
-      factor = Math.min(factor, 0.24 + 0.76 * smoothstep(heroLimitY - 90, heroLimitY, y));
+    // Tablet & Mobile: dedicated solar stage below Hero guarantees separation;
+    // keep planets crisp inside the stage while gently guarding header & bottom edge.
+    if (y < 64) {
+      factor = Math.min(factor, 0.3 + 0.7 * smoothstep(24, 64, y));
     }
-    if (y > height - 48) {
-      factor = Math.min(factor, 0.4 + 0.6 * (1 - smoothstep(height - 48, height - 10, y)));
+    if (y > height - 42) {
+      factor = Math.min(factor, 0.45 + 0.55 * (1 - smoothstep(height - 42, height - 10, y)));
     }
   }
 
@@ -255,31 +256,93 @@ export const HomeSection: React.FC<HomeSectionProps> = ({ onOpenOrbit, onNavigat
     width: typeof window !== 'undefined' ? window.innerWidth : 1440,
     height: typeof window !== 'undefined' ? window.innerHeight : 900,
   }));
+  const [stageBounds, setStageBounds] = useState<SolarStageBounds | null>(null);
 
   // Direct DOM refs for zero-React-re-render 60fps orbital kinematics & root-level depth sorting
+  const solarStageRef = useRef<HTMLDivElement | null>(null);
   const planetNodeRefs = useRef<Record<string, HTMLDivElement | null>>({});
   const planetRimRefs = useRef<Record<string, HTMLSpanElement | null>>({});
   const moonNodeRef = useRef<HTMLDivElement | null>(null);
   const moonRimRef = useRef<HTMLSpanElement | null>(null);
   const orbitRingsRef = useRef<SVGSVGElement | null>(null);
   const issParallaxRef = useRef<HTMLDivElement | null>(null);
+  // Continuous orbital elapsed time preserved across viewport resizes (zero sudden jump!)
+  const elapsedSecRef = useRef(0);
   // Smoothed desktop pointer parallax offset integrated directly into orbital coordinates
   // (avoids creating a transform stacking context that would trap planets behind the Sun)
   const parallaxTargetRef = useRef<{ x: number; y: number }>({ x: 0, y: 0 });
   const parallaxCurrentRef = useRef<{ x: number; y: number }>({ x: 0, y: 0 });
 
-  // Sync viewport dimensions cleanly on resize
+  // Measure live viewport & dedicated Tablet/Mobile solar stage via ResizeObserver
   useEffect(() => {
-    const onResize = () => {
-      setViewport({ width: window.innerWidth, height: window.innerHeight });
+    const measureStage = () => {
+      const w = window.innerWidth;
+      const h = window.innerHeight;
+      setViewport((prev) => (prev.width === w && prev.height === h ? prev : { width: w, height: h }));
+
+      if (w >= 1024) {
+        document.documentElement.style.removeProperty('--solar-stage-cx');
+        document.documentElement.style.removeProperty('--solar-stage-cy');
+        setStageBounds((prev) => (prev === null ? prev : null));
+        return;
+      }
+
+      const el = solarStageRef.current;
+      if (!el) return;
+      const r = el.getBoundingClientRect();
+      if (r.width <= 0 || r.height <= 0) return;
+
+      const next: SolarStageBounds = {
+        left: Number(r.left.toFixed(1)),
+        top: Number(r.top.toFixed(1)),
+        width: Number(r.width.toFixed(1)),
+        height: Number(r.height.toFixed(1)),
+      };
+      const centerX = next.left + next.width / 2;
+      const centerY = next.top + next.height / 2;
+      document.documentElement.style.setProperty('--solar-stage-cx', `${centerX.toFixed(1)}px`);
+      document.documentElement.style.setProperty('--solar-stage-cy', `${centerY.toFixed(1)}px`);
+
+      setStageBounds((prev) => {
+        if (
+          prev &&
+          Math.abs(prev.left - next.left) < 0.5 &&
+          Math.abs(prev.top - next.top) < 0.5 &&
+          Math.abs(prev.width - next.width) < 0.5 &&
+          Math.abs(prev.height - next.height) < 0.5
+        ) {
+          return prev;
+        }
+        return next;
+      });
     };
-    window.addEventListener('resize', onResize, { passive: true });
-    return () => window.removeEventListener('resize', onResize);
+
+    measureStage();
+    const rafMeasure = window.requestAnimationFrame(measureStage);
+    const fontsReady = document.fonts?.ready?.then(() => measureStage());
+    void fontsReady;
+
+    let ro: ResizeObserver | null = null;
+    if (typeof ResizeObserver !== 'undefined' && solarStageRef.current) {
+      ro = new ResizeObserver(measureStage);
+      ro.observe(solarStageRef.current);
+    }
+
+    window.addEventListener('resize', measureStage, { passive: true });
+    window.addEventListener('scroll', measureStage, { passive: true });
+    return () => {
+      window.cancelAnimationFrame(rafMeasure);
+      ro?.disconnect();
+      window.removeEventListener('resize', measureStage);
+      window.removeEventListener('scroll', measureStage);
+      document.documentElement.style.removeProperty('--solar-stage-cx');
+      document.documentElement.style.removeProperty('--solar-stage-cy');
+    };
   }, []);
 
   const orbitGeometry = useMemo(
-    () => computeSolarViewportGeometry(viewport.width, viewport.height),
-    [viewport.width, viewport.height]
+    () => computeSolarViewportGeometry(viewport.width, viewport.height, stageBounds),
+    [viewport.width, viewport.height, stageBounds]
   );
 
   const lunarRadii = useMemo(
@@ -287,8 +350,26 @@ export const HomeSection: React.FC<HomeSectionProps> = ({ onOpenOrbit, onNavigat
     [viewport.width]
   );
 
+  // Live geometry refs consumed by the single continuous rAF loop (zero phase reset on resize!)
+  const orbitGeometryRef = useRef(orbitGeometry);
+  const lunarRadiiRef = useRef(lunarRadii);
+  const viewportRef = useRef(viewport);
+  const applyOrbitsRef = useRef<((simSec: number) => void) | null>(null);
+
+  useEffect(() => {
+    orbitGeometryRef.current = orbitGeometry;
+    lunarRadiiRef.current = lunarRadii;
+    viewportRef.current = viewport;
+    const isReduced =
+      typeof window !== 'undefined' &&
+      typeof window.matchMedia === 'function' &&
+      window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    applyOrbitsRef.current?.(isReduced ? 0 : elapsedSecRef.current);
+  }, [orbitGeometry, lunarRadii, viewport]);
+
   // Heliocentric 8-Planet Elliptical Orbital Engine:
-  // - Single requestAnimationFrame loop (0 React re-renders per frame)
+  // - Single continuous requestAnimationFrame loop (0 React re-renders per frame)
+  // - Preserves exact orbital phase & angular velocity continuously across viewport resizes
   // - Automatically pauses when browser tab is hidden (`visibilitychange`)
   // - Respects `prefers-reduced-motion: reduce` (locks planets to exact initial reference layout)
   useEffect(() => {
@@ -298,26 +379,30 @@ export const HomeSection: React.FC<HomeSectionProps> = ({ onOpenOrbit, onNavigat
         : null;
 
     let rafId: number | null = null;
-    let elapsedSec = 0;
     let lastTimestamp: number | null = null;
     let isTabHidden = typeof document !== 'undefined' ? document.hidden : false;
 
     const applyOrbitsAtTime = (simSec: number) => {
-      const { cx, cy, scaleX, scaleY, isDesktop } = orbitGeometry;
+      const geom = orbitGeometryRef.current;
+      const vp = viewportRef.current;
+      const moonRad = lunarRadiiRef.current;
+      const { cx, cy, isDesktop, radiiById } = geom;
 
-      // Smoothly ease pointer parallax without creating a parent stacking context on planets
-      const targetP = parallaxTargetRef.current;
+      // Smoothly ease pointer parallax on Desktop only (zero drift on touch devices)
+      const targetP = isDesktop ? parallaxTargetRef.current : { x: 0, y: 0 };
       const curP = parallaxCurrentRef.current;
       curP.x += (targetP.x - curP.x) * 0.08;
       curP.y += (targetP.y - curP.y) * 0.08;
-      const stageOffsetX = curP.x * -0.45;
-      const stageOffsetY = curP.y * -0.35;
+      const stageOffsetX = isDesktop ? curP.x * -0.45 : 0;
+      const stageOffsetY = isDesktop ? curP.y * -0.35 : 0;
 
       if (orbitRingsRef.current) {
         orbitRingsRef.current.style.transform = `translate3d(${stageOffsetX.toFixed(2)}px, ${stageOffsetY.toFixed(2)}px, 0px)`;
       }
       if (issParallaxRef.current) {
-        issParallaxRef.current.style.transform = `translate3d(${(curP.x * -0.75).toFixed(2)}px, ${(curP.y * -0.55).toFixed(2)}px, 0px)`;
+        issParallaxRef.current.style.transform = isDesktop
+          ? `translate3d(${(curP.x * -0.75).toFixed(2)}px, ${(curP.y * -0.55).toFixed(2)}px, 0px)`
+          : 'translate3d(0px, 0px, 0px)';
       }
 
       for (let i = 0; i < SOLAR_PLANETS.length; i += 1) {
@@ -325,8 +410,7 @@ export const HomeSection: React.FC<HomeSectionProps> = ({ onOpenOrbit, onNavigat
         const node = planetNodeRefs.current[planet.id];
         if (!node) continue;
 
-        const rx = planet.rx * scaleX;
-        const ry = planet.ry * scaleY;
+        const { rx, ry } = radiiById[planet.id];
 
         // Counterclockwise orbital revolution around the fixed central Sun
         const angularSpeedRad = (Math.PI * 2) / planet.periodSeconds;
@@ -341,8 +425,8 @@ export const HomeSection: React.FC<HomeSectionProps> = ({ onOpenOrbit, onNavigat
         const opacity = computeEditorialSafeOpacity(
           renderX,
           renderY,
-          viewport.width,
-          viewport.height,
+          vp.width,
+          vp.height,
           isDesktop,
           planet.baseOpacity
         );
@@ -381,8 +465,8 @@ export const HomeSection: React.FC<HomeSectionProps> = ({ onOpenOrbit, onNavigat
           } = computeOrbitPoint(
             0,
             0,
-            lunarRadii.rx,
-            lunarRadii.ry,
+            moonRad.rx,
+            moonRad.ry,
             EARTH_MOON_CONFIG.tiltDeg,
             moonAngleRad
           );
@@ -405,6 +489,8 @@ export const HomeSection: React.FC<HomeSectionProps> = ({ onOpenOrbit, onNavigat
       }
     };
 
+    applyOrbitsRef.current = applyOrbitsAtTime;
+
     const stopLoop = () => {
       if (rafId !== null) {
         window.cancelAnimationFrame(rafId);
@@ -421,15 +507,15 @@ export const HomeSection: React.FC<HomeSectionProps> = ({ onOpenOrbit, onNavigat
       if (lastTimestamp !== null) {
         // Clamp frame delta to prevent huge jumps after wake/resume
         const dt = Math.min(0.1, Math.max(0, (now - lastTimestamp) / 1000));
-        elapsedSec += dt;
+        elapsedSecRef.current += dt;
       }
       lastTimestamp = now;
-      applyOrbitsAtTime(elapsedSec);
+      applyOrbitsAtTime(elapsedSecRef.current);
       rafId = window.requestAnimationFrame(tick);
     };
 
     const syncMotionState = () => {
-      applyOrbitsAtTime(mediaQuery?.matches ? 0 : elapsedSec);
+      applyOrbitsAtTime(mediaQuery?.matches ? 0 : elapsedSecRef.current);
       if (mediaQuery?.matches || isTabHidden) {
         stopLoop();
       } else if (rafId === null) {
@@ -447,11 +533,12 @@ export const HomeSection: React.FC<HomeSectionProps> = ({ onOpenOrbit, onNavigat
     document.addEventListener('visibilitychange', handleVisibilityChange);
 
     return () => {
+      applyOrbitsRef.current = null;
       stopLoop();
       mediaQuery?.removeEventListener('change', syncMotionState);
       document.removeEventListener('visibilitychange', handleVisibilityChange);
     };
-  }, [orbitGeometry, lunarRadii, viewport.width, viewport.height]);
+  }, []);
 
   // Subtle desktop pointer parallax target (smoothed inside the main rAF loop; disabled on reduced-motion)
   useEffect(() => {
@@ -497,7 +584,14 @@ export const HomeSection: React.FC<HomeSectionProps> = ({ onOpenOrbit, onNavigat
   }, []);
 
   const worksStation = NAV_STATIONS.find((s) => s.id === 'works')!;
-  const { cx, cy, scaleX, scaleY, isDesktop } = orbitGeometry;
+  const { cx, cy, isDesktop, isTablet, radiiById, innerHaloRadius } = orbitGeometry;
+  const neptuneRy = radiiById.neptune.ry;
+  const issResponsiveStyle: React.CSSProperties | undefined = isDesktop
+    ? undefined
+    : {
+        top: `${Math.max(86, Math.round(cy - neptuneRy * 0.96))}px`,
+        right: isTablet ? '7%' : '4%',
+      };
 
   // Root-level portal stage using `display: contents` so NO wrapper creates a stacking context
   // (Chromium implicitly creates a stacking context on `position: fixed`, which would trap child z-indices).
@@ -522,7 +616,7 @@ export const HomeSection: React.FC<HomeSectionProps> = ({ onOpenOrbit, onNavigat
           <circle
             cx={cx}
             cy={cy}
-            r={132 * scaleX}
+            r={innerHaloRadius}
             fill="none"
             stroke="var(--orbit-track-warm)"
             strokeWidth="0.95"
@@ -530,20 +624,24 @@ export const HomeSection: React.FC<HomeSectionProps> = ({ onOpenOrbit, onNavigat
           />
         )}
 
-        {SOLAR_PLANETS.map((planet) => (
-          <ellipse
-            key={planet.id}
-            cx={cx}
-            cy={cy}
-            rx={planet.rx * scaleX}
-            ry={planet.ry * scaleY}
-            fill="none"
-            stroke={`var(${planet.trackStrokeVar})`}
-            strokeWidth={planet.trackStrokeWidth}
-            strokeDasharray={planet.trackDashArray}
-            transform={`rotate(${planet.tiltDeg} ${cx} ${cy})`}
-          />
-        ))}
+        {SOLAR_PLANETS.map((planet) => {
+          const { rx, ry } = radiiById[planet.id];
+          return (
+            <ellipse
+              key={planet.id}
+              data-orbit-planet={planet.id}
+              cx={cx}
+              cy={cy}
+              rx={rx}
+              ry={ry}
+              fill="none"
+              stroke={`var(${planet.trackStrokeVar})`}
+              strokeWidth={isDesktop ? planet.trackStrokeWidth : Math.max(0.75, planet.trackStrokeWidth * 0.82)}
+              strokeDasharray={planet.trackDashArray}
+              transform={`rotate(${planet.tiltDeg} ${cx} ${cy})`}
+            />
+          );
+        })}
       </svg>
 
       {/* LAYER 2 & 4 (dynamic z-index 10..14 back / 22..27 front): All 8 Orbiting Planets + Nested Lunar System */}
@@ -615,10 +713,11 @@ export const HomeSection: React.FC<HomeSectionProps> = ({ onOpenOrbit, onNavigat
         );
       })}
 
-      {/* Authentic NASA ISS Satellite — preserved in approved upper-right exploration position */}
+      {/* Authentic NASA ISS Satellite — Desktop upper-right preserved; Tablet/Mobile anchored gracefully above outer orbits */}
       <div
         ref={issParallaxRef}
-        className="pointer-events-none fixed right-[4%] top-[14%] z-[15] hidden w-24 will-change-transform md:block lg:right-[5%] lg:top-[15%] lg:w-32 xl:w-36"
+        style={issResponsiveStyle}
+        className="pointer-events-none fixed z-[15] w-11 will-change-transform md:w-16 lg:right-[5%] lg:top-[15%] lg:w-32 xl:w-36"
       >
         <div className="animate-satellite-drift relative">
           {!satFailed ? (
@@ -645,35 +744,42 @@ export const HomeSection: React.FC<HomeSectionProps> = ({ onOpenOrbit, onNavigat
   return (
     <section
       aria-label="Beranda — Navigasi Orbit"
-      className="pointer-events-none relative flex min-h-[100dvh] w-full flex-col justify-between overflow-hidden px-5 pb-5 pt-[74px] sm:px-9 sm:pb-7 sm:pt-24 lg:px-12 lg:pb-8"
+      className="pointer-events-none relative flex min-h-[100dvh] w-full flex-col justify-between overflow-hidden px-4 pb-4 pt-[58px] sm:px-6 md:px-9 md:pb-6 md:pt-[76px] lg:px-12 lg:pb-8 lg:pt-24"
     >
       {/* Portal the Solar System Stage to document.body so front/back planets sort accurately around the Fixed Sun (z-20) */}
       {typeof document !== 'undefined' ? createPortal(solarSystemStage, document.body) : null}
 
-      {/* FOREGROUND ASYMMETRIC EDITORIAL LAYOUT (Always above all planets at z-30) */}
-      <div className="relative z-10 grid flex-1 grid-cols-1 items-start gap-6 pb-48 sm:pb-56 lg:grid-cols-12 lg:items-center lg:pb-0">
-        {/* LEFT HERO EDITORIAL COLUMN (ORBIT Identity, Headline, Ridho Pangestu, Statement, CTA) */}
-        <div className="pointer-events-auto flex flex-col items-start lg:col-span-4">
+      {/* FOREGROUND EDITORIAL LAYOUT (Always above all planets at z-30; Desktop lg+ grid preserved unchanged) */}
+      <div className="relative z-10 flex flex-1 flex-col items-center justify-between lg:grid lg:grid-cols-12 lg:items-center lg:gap-6">
+        {/* HERO EDITORIAL COLUMN (Centered top on Mobile/Tablet; Left column on Desktop lg+) */}
+        <div
+          data-testid="home-hero-block"
+          className="pointer-events-auto flex w-full shrink-0 flex-col items-center text-center lg:col-span-4 lg:items-start lg:text-left"
+        >
           <motion.div
             initial={{ opacity: 0, y: 12 }}
             animate={{ opacity: 1, y: 0 }}
             transition={{ duration: 0.45, ease: [0.22, 1, 0.36, 1] }}
-            className="flex items-center gap-2.5"
+            className="flex items-center gap-2 lg:gap-2.5"
           >
             <span
               aria-hidden="true"
               className="inline-block h-1.5 w-1.5 rounded-full bg-[var(--solar-gold)]"
             />
-            <span className="font-mono-tech text-[11px] tracking-[0.28em] text-[var(--solar-gold)] uppercase">
+            <span className="font-mono-tech text-[10px] tracking-[0.26em] text-[var(--solar-gold)] uppercase md:text-[11px] lg:tracking-[0.28em]">
               PORTOFOLIO · TATA SURYA
             </span>
+            <span
+              aria-hidden="true"
+              className="inline-block h-1.5 w-1.5 rounded-full bg-[var(--solar-gold)] lg:hidden"
+            />
           </motion.div>
 
           <motion.h1
             initial={{ opacity: 0, y: 14 }}
             animate={{ opacity: 1, y: 0 }}
             transition={{ duration: 0.45, delay: 0.04, ease: [0.22, 1, 0.36, 1] }}
-            className="font-display mt-4 text-[clamp(2rem,4.1vw,3.75rem)] leading-[0.98] font-semibold tracking-[-0.03em] text-[var(--text-primary)] uppercase"
+            className="font-display mt-2.5 text-[clamp(1.85rem,8.2vw,2.35rem)] leading-[0.96] font-semibold tracking-[-0.03em] text-[var(--text-primary)] uppercase md:mt-3.5 md:text-[2.75rem] md:leading-[0.97] lg:mt-4 lg:text-[clamp(2rem,4.1vw,3.75rem)] lg:leading-[0.98]"
           >
             <span className="block">{PROFILE_DATA.heroHeadline[0]}</span>
             <span className="block">
@@ -689,12 +795,12 @@ export const HomeSection: React.FC<HomeSectionProps> = ({ onOpenOrbit, onNavigat
             initial={{ opacity: 0, y: 10 }}
             animate={{ opacity: 1, y: 0 }}
             transition={{ duration: 0.42, delay: 0.08, ease: [0.22, 1, 0.36, 1] }}
-            className="mt-4 flex flex-wrap items-baseline gap-x-3 gap-y-1 border-l border-[var(--solar-line)] pl-3.5"
+            className="mt-2.5 flex flex-col items-center gap-0.5 md:mt-3.5 md:gap-1 lg:mt-4 lg:flex-row lg:flex-wrap lg:items-baseline lg:gap-x-3 lg:gap-y-1 lg:border-l lg:border-[var(--solar-line)] lg:pl-3.5"
           >
-            <p className="font-editorial text-xl tracking-[0.02em] text-[var(--text-primary)] sm:text-2xl">
+            <p className="font-editorial text-[20px] tracking-[0.02em] text-[var(--text-primary)] md:text-2xl">
               {PROFILE_DATA.ownerName}
             </p>
-            <span className="font-mono-tech text-[10px] tracking-[0.22em] text-[var(--text-muted)] uppercase">
+            <span className="font-mono-tech text-[9px] tracking-[0.22em] text-[var(--text-muted)] uppercase md:text-[10px]">
               {PROFILE_DATA.roleLabel}
             </span>
           </motion.div>
@@ -703,23 +809,23 @@ export const HomeSection: React.FC<HomeSectionProps> = ({ onOpenOrbit, onNavigat
             initial={{ opacity: 0, y: 10 }}
             animate={{ opacity: 1, y: 0 }}
             transition={{ duration: 0.42, delay: 0.12, ease: [0.22, 1, 0.36, 1] }}
-            className="mt-4 max-w-sm text-sm leading-[1.75] text-[var(--text-secondary)]"
+            className="mt-2 max-w-[308px] text-[12px] leading-[1.58] text-[var(--text-secondary)] md:mt-3 md:max-w-[440px] md:text-[13.5px] md:leading-[1.68] lg:mt-4 lg:max-w-sm lg:text-sm lg:leading-[1.75]"
           >
             {PROFILE_DATA.heroStatement}
           </motion.p>
 
-          {/* Primary CTA + Secondary Orbit Dial Trigger (side-by-side single row on mobile portrait matching Master Reference) */}
+          {/* Primary CTA + Secondary Orbit Dial Trigger (Stacked full-width on Mobile; Side-by-side on Tablet & Desktop) */}
           <motion.div
             initial={{ opacity: 0, y: 10 }}
             animate={{ opacity: 1, y: 0 }}
             transition={{ duration: 0.42, delay: 0.15, ease: [0.22, 1, 0.36, 1] }}
-            className="mt-5 flex w-full max-w-[356px] flex-nowrap items-center gap-2.5 sm:mt-6 sm:w-auto sm:max-w-none sm:gap-4"
+            className="mt-3 flex w-full max-w-[310px] flex-col items-stretch gap-2 md:mt-4 md:w-auto md:max-w-none md:flex-row md:items-center md:gap-3.5 lg:mt-6 lg:gap-4"
           >
             <button
               type="button"
               onClick={() => onNavigate(worksStation)}
               data-testid="home-explore-works"
-              className="group inline-flex min-h-[44px] flex-1 cursor-pointer items-center justify-center gap-2 whitespace-nowrap border border-[var(--solar-bright)] bg-[var(--solar-bright)] px-3.5 py-2.5 text-[11px] font-semibold tracking-[0.14em] text-[var(--on-solar)] uppercase shadow-[0_0_24px_rgba(245,193,92,0.24)] transition-opacity hover:opacity-90 focus:outline-none focus-visible:ring-2 focus-visible:ring-[var(--solar-gold)] focus-visible:ring-offset-2 focus-visible:ring-offset-[var(--bg-primary)] sm:flex-none sm:gap-2.5 sm:px-5 sm:text-xs sm:tracking-[0.18em]"
+              className="group inline-flex min-h-[40px] cursor-pointer items-center justify-center gap-2 whitespace-nowrap border border-[var(--solar-bright)] bg-[var(--solar-bright)] px-4 py-2 text-[11px] font-semibold tracking-[0.16em] text-[var(--on-solar)] uppercase shadow-[0_0_24px_rgba(245,193,92,0.24)] transition-opacity hover:opacity-90 focus:outline-none focus-visible:ring-2 focus-visible:ring-[var(--solar-gold)] focus-visible:ring-offset-2 focus-visible:ring-offset-[var(--bg-primary)] md:min-h-[44px] md:px-5 md:py-2.5 md:text-xs md:tracking-[0.18em] lg:gap-2.5"
             >
               <span>JELAJAHI KARYA</span>
               <ArrowUpRight
@@ -733,13 +839,13 @@ export const HomeSection: React.FC<HomeSectionProps> = ({ onOpenOrbit, onNavigat
               onClick={onOpenOrbit}
               aria-label="Buka Navigasi Orbit (Pintasan: O)"
               title="Buka Navigasi Orbit (O)"
-              className="cosmic-glass font-mono-tech inline-flex min-h-[44px] flex-1 cursor-pointer items-center justify-center whitespace-nowrap border border-[var(--border-strong)] px-3 py-2.5 text-[10px] tracking-[0.14em] text-[var(--text-secondary)] uppercase transition-colors hover:border-[var(--solar-gold)] hover:text-[var(--text-primary)] focus:outline-none focus-visible:ring-2 focus-visible:ring-[var(--solar-gold)] sm:flex-none sm:px-4 sm:text-[11px] sm:tracking-[0.18em]"
+              className="cosmic-glass font-mono-tech inline-flex min-h-[40px] cursor-pointer items-center justify-center whitespace-nowrap border border-[var(--border-strong)] px-4 py-2 text-[10px] tracking-[0.16em] text-[var(--text-secondary)] uppercase transition-colors hover:border-[var(--solar-gold)] hover:text-[var(--text-primary)] focus:outline-none focus-visible:ring-2 focus-visible:ring-[var(--solar-gold)] md:min-h-[44px] md:px-5 md:py-2.5 md:text-[11px] md:tracking-[0.18em] lg:px-4"
             >
               BUKA NAVIGASI
             </button>
           </motion.div>
 
-          {/* Compact Progress Indicator (Desktop left column; on mobile portrait relocated cleanly to bottom footer strip) */}
+          {/* Compact Progress Indicator (Desktop left column; on mobile/tablet relocated cleanly to bottom footer strip) */}
           <motion.div
             initial={{ opacity: 0 }}
             animate={{ opacity: 1 }}
@@ -761,7 +867,37 @@ export const HomeSection: React.FC<HomeSectionProps> = ({ onOpenOrbit, onNavigat
           </motion.div>
         </div>
 
-        {/* PROTECTED CENTRAL SANCTUARY FOR THE FIXED INTERACTIVE SUN */}
+        {/* DEDICATED RESPONSIVE SOLAR STAGE (Tablet & Mobile < lg — measured live via ResizeObserver) */}
+        <div
+          ref={solarStageRef}
+          data-testid="solar-stage-container"
+          aria-hidden="true"
+          className="pointer-events-none relative my-1 min-h-[240px] w-full flex-1 md:my-2 md:min-h-[380px] lg:hidden"
+        />
+
+        {/* COMPACT MOBILE SOLAR HINT CARD (Neatly below solar stage & above bottom bar — zero collision with planets) */}
+        <button
+          type="button"
+          onClick={onOpenOrbit}
+          data-testid="mobile-solar-hint"
+          aria-label="Matahari Pusat Orbit — Klik untuk membuka navigasi 6 stasiun"
+          className="cosmic-glass pointer-events-auto mb-1.5 flex w-full max-w-[292px] shrink-0 cursor-pointer flex-col items-start rounded-md border border-[var(--border-subtle)] px-3.5 py-2 text-left shadow-[var(--shadow-subtle)] transition-colors hover:border-[var(--solar-gold)] focus:outline-none focus-visible:ring-2 focus-visible:ring-[var(--solar-gold)] md:hidden"
+        >
+          <span className="flex items-center gap-2">
+            <span
+              aria-hidden="true"
+              className="inline-block h-1.5 w-1.5 rounded-full bg-[var(--solar-gold)]"
+            />
+            <span className="font-mono-tech text-[9.5px] font-medium tracking-[0.18em] text-[var(--solar-gold)] uppercase">
+              MATAHARI · PUSAT ORBIT
+            </span>
+          </span>
+          <span className="mt-0.5 pl-3.5 text-[10.5px] leading-snug text-[var(--text-secondary)]">
+            Klik Matahari untuk membuka &amp; memutar 6 stasiun.
+          </span>
+        </button>
+
+        {/* PROTECTED CENTRAL SANCTUARY FOR THE FIXED INTERACTIVE SUN (Desktop lg+ preserved) */}
         <div
           aria-hidden="true"
           className="hidden lg:col-span-5 lg:block lg:min-h-[340px]"

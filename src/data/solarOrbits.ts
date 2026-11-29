@@ -60,7 +60,7 @@ export const SOLAR_PLANETS: SolarPlanetConfig[] = [
     periodSeconds: 42,
     initialAngleDeg: 44,
     axialSpinDuration: '58s',
-    sizeClass: 'h-4 w-4 sm:h-7 sm:w-7 lg:h-8 lg:w-8 xl:h-9 xl:w-9',
+    sizeClass: 'h-3.5 w-3.5 md:h-6 md:w-6 lg:h-8 lg:w-8 xl:h-9 xl:w-9',
     imgScaleClass: 'scale-[1.18]',
     fallbackGradient: 'radial-gradient(circle at 25% 25%, #b8b1a6 0%, #524d46 58%, #12100e 100%)',
     rimColor: 'rgba(255, 228, 178, 0.44)',
@@ -81,7 +81,7 @@ export const SOLAR_PLANETS: SolarPlanetConfig[] = [
     periodSeconds: 66,
     initialAngleDeg: 222,
     axialSpinDuration: '74s',
-    sizeClass: 'h-4 w-4 sm:h-6 sm:w-6 lg:h-7 lg:w-7',
+    sizeClass: 'h-3.5 w-3.5 md:h-5 md:w-5 lg:h-7 lg:w-7',
     imgScaleClass: 'scale-[1.16]',
     fallbackGradient: 'radial-gradient(circle at 60% 65%, #e5a34d 0%, #8a5116 62%, #1b1006 100%)',
     rimColor: 'rgba(255, 214, 152, 0.45)',
@@ -102,7 +102,7 @@ export const SOLAR_PLANETS: SolarPlanetConfig[] = [
     periodSeconds: 94,
     initialAngleDeg: 102,
     axialSpinDuration: '44s',
-    sizeClass: 'h-8 w-8 sm:h-11 sm:w-11 lg:h-[54px] lg:w-[54px] xl:h-[60px] xl:w-[60px]',
+    sizeClass: 'h-7 w-7 md:h-10 md:w-10 lg:h-[54px] lg:w-[54px] xl:h-[60px] xl:w-[60px]',
     imgScaleClass: 'scale-[1.14]',
     fallbackGradient: 'radial-gradient(circle at 65% 28%, #7ac4ff 0%, #1c5db5 55%, #081530 100%)',
     rimColor: 'rgba(165, 218, 255, 0.58)',
@@ -127,7 +127,7 @@ export const SOLAR_PLANETS: SolarPlanetConfig[] = [
     periodSeconds: 130,
     initialAngleDeg: 146,
     axialSpinDuration: '52s',
-    sizeClass: 'h-5 w-5 sm:h-8 sm:w-8 lg:h-9 lg:w-9 xl:h-10 xl:w-10',
+    sizeClass: 'h-4 w-4 md:h-7 md:w-7 lg:h-9 lg:w-9 xl:h-10 xl:w-10',
     imgScaleClass: 'scale-[1.36]',
     fallbackGradient: 'radial-gradient(circle at 68% 35%, #d97848 0%, #8c3d1e 65%, #1d0c08 100%)',
     rimColor: 'rgba(255, 198, 152, 0.44)',
@@ -148,7 +148,7 @@ export const SOLAR_PLANETS: SolarPlanetConfig[] = [
     periodSeconds: 185,
     initialAngleDeg: 244,
     axialSpinDuration: '38s',
-    sizeClass: 'h-9 w-9 sm:h-14 sm:w-14 lg:h-[68px] lg:w-[68px] xl:h-[78px] xl:w-[78px]',
+    sizeClass: 'h-8 w-8 md:h-12 md:w-12 lg:h-[68px] lg:w-[68px] xl:h-[78px] xl:w-[78px]',
     imgScaleClass: 'scale-[1.36]',
     fallbackGradient: 'radial-gradient(circle at 60% 65%, #e2c098 0%, #9b6a44 62%, #24160e 100%)',
     rimColor: 'rgba(255, 224, 174, 0.42)',
@@ -170,7 +170,7 @@ export const SOLAR_PLANETS: SolarPlanetConfig[] = [
     periodSeconds: 250,
     initialAngleDeg: 46,
     axialSpinDuration: '0s',
-    sizeClass: 'w-20 sm:w-32 md:w-40 lg:w-52 xl:w-60',
+    sizeClass: 'w-[56px] sm:w-[68px] md:w-32 lg:w-52 xl:w-60',
     fallbackGradient: 'radial-gradient(circle at 32% 32%, #f5dfb0 0%, #b89558 64%, #2e2314 100%)',
     rimColor: 'rgba(255, 226, 168, 0.4)',
     trackStrokeVar: '--orbit-track',
@@ -191,7 +191,7 @@ export const SOLAR_PLANETS: SolarPlanetConfig[] = [
     periodSeconds: 320,
     initialAngleDeg: 355,
     axialSpinDuration: '60s',
-    sizeClass: 'h-4 w-4 sm:h-5 sm:w-5 lg:h-6 lg:w-6',
+    sizeClass: 'h-3 w-3 md:h-5 md:w-5 lg:h-6 lg:w-6',
     imgScaleClass: 'scale-[1.28]',
     fallbackGradient: 'radial-gradient(circle at 25% 50%, #c6eef2 0%, #6eaeb8 65%, #162c33 100%)',
     rimColor: 'rgba(210, 245, 250, 0.44)',
@@ -213,7 +213,7 @@ export const SOLAR_PLANETS: SolarPlanetConfig[] = [
     periodSeconds: 400,
     initialAngleDeg: 304,
     axialSpinDuration: '56s',
-    sizeClass: 'h-5 w-5 sm:h-9 sm:w-9 lg:h-11 lg:w-11 xl:h-12 xl:w-12',
+    sizeClass: 'h-[18px] w-[18px] md:h-8 md:w-8 lg:h-11 lg:w-11 xl:h-12 xl:w-12',
     imgScaleClass: 'scale-[1.18]',
     fallbackGradient: 'radial-gradient(circle at 30% 65%, #5b8cff 0%, #2445b5 62%, #0a1438 100%)',
     rimColor: 'rgba(148, 192, 255, 0.48)',
@@ -225,6 +225,13 @@ export const SOLAR_PLANETS: SolarPlanetConfig[] = [
   },
 ];
 
+export interface SolarStageBounds {
+  left: number;
+  top: number;
+  width: number;
+  height: number;
+}
+
 export interface ViewportOrbitGeometry {
   cx: number;
   cy: number;
@@ -232,18 +239,64 @@ export interface ViewportOrbitGeometry {
   scaleY: number;
   isDesktop: boolean;
   isTablet: boolean;
+  stageWidth: number;
+  stageHeight: number;
+  sunRadius: number;
+  innerHaloRadius: number;
+  /** Exact per-planet orbital radii anchored to the live Sun center */
+  radiiById: Record<PlanetId, { rx: number; ry: number }>;
+}
+
+const MIN_DESKTOP_RX = SOLAR_PLANETS[0].rx;
+const MAX_DESKTOP_RX = SOLAR_PLANETS[SOLAR_PLANETS.length - 1].rx;
+
+/**
+ * Shared responsive Sun diameter used by both OrbitNavigation and the orbital geometry engine
+ * so the Sun core and planetary tracks remain mathematically synchronized across every breakpoint.
+ */
+export function getResponsiveSunSize(width: number, height: number): number {
+  if (width >= 1024) {
+    return height < 700 ? 152 : 196;
+  }
+  if (width >= 768) {
+    return 134;
+  }
+  if (width >= 415) {
+    return 104;
+  }
+  if (width >= 382) {
+    return 94;
+  }
+  return 86;
 }
 
 /**
- * Computes exact Sun center (cx, cy) and proportional ellipse scaling for any viewport
- * so every orbital track and orbiting planet stays mathematically anchored to the fixed Sun.
+ * Computes exact Sun center (cx, cy) and container-fitted elliptical radii for any viewport:
+ * - Desktop (>= 1024px): Preserves the exact approved 1440x900 / 1280x800 heliocentric composition.
+ * - Tablet (768..1023px) & Mobile (< 768px): Anchors strictly to the live ResizeObserver-measured
+ *   solar stage container below the hero so all 8 orbits, all 8 planets, and Earth's Moon stay
+ *   proportionally scaled and 100% contained within the viewport with zero clipping.
  */
-export function computeSolarViewportGeometry(width: number, height: number): ViewportOrbitGeometry {
+export function computeSolarViewportGeometry(
+  width: number,
+  height: number,
+  stageBounds?: SolarStageBounds | null
+): ViewportOrbitGeometry {
   const isDesktop = width >= 1024;
   const isTablet = width >= 768 && width < 1024;
+  const sunSize = getResponsiveSunSize(width, height);
+  const sunRadius = sunSize / 2;
 
   if (isDesktop) {
     const scale = Math.max(0.76, Math.min(1.08, Math.min(width / 1440, height / 900)));
+    const radiiById = {} as Record<PlanetId, { rx: number; ry: number }>;
+    for (const planet of SOLAR_PLANETS) {
+      radiiById[planet.id] = {
+        rx: planet.rx * scale,
+        ry: planet.ry * scale,
+      };
+    }
+
     // Account for the MASUK ORBIT pill stacked below the Sun inside OrbitNavigation's centered flex column (~24.5px)
     return {
       cx: width * 0.5,
@@ -252,34 +305,64 @@ export function computeSolarViewportGeometry(width: number, height: number): Vie
       scaleY: scale,
       isDesktop: true,
       isTablet: false,
+      stageWidth: width,
+      stageHeight: height,
+      sunRadius,
+      innerHaloRadius: 132 * scale,
+      radiiById,
     };
   }
 
-  // Matches OrbitNavigation fixed Sun sphere center: bottom-[10.5vh] + pill height (~44px) + half sunHomeSize
-  const isCompact = width < 520;
-  const sunHomeSize = isCompact ? 104 : 124;
-  const labelStackHeight = isCompact ? 42 : 48;
-  const cy = height * (1 - 0.105) - labelStackHeight - sunHomeSize / 2;
+  // Fallback stage box before first ResizeObserver measurement
+  const fallbackTop = isTablet ? height * 0.44 : height * 0.47;
+  const fallbackHeight = isTablet ? height * 0.5 : height * 0.41;
+  const validBounds =
+    stageBounds && stageBounds.width > 120 && stageBounds.height > 120
+      ? stageBounds
+      : { left: 0, top: fallbackTop, width, height: fallbackHeight };
 
-  if (isTablet) {
-    return {
-      cx: width * 0.5,
-      cy,
-      scaleX: Math.min(0.64, (width * 0.58) / 724),
-      scaleY: Math.min(0.64, (height * 0.24) / 360),
-      isDesktop: false,
-      isTablet: true,
+  const stageWidth = Math.min(width, validBounds.width);
+  const stageHeight = validBounds.height;
+  const cx = validBounds.left + validBounds.width / 2;
+  const cy = validBounds.top + validBounds.height / 2;
+
+  // Safe inner padding so outermost planets (Neptune & Saturn's rings) never clip viewport or hero/footer
+  const padX = isTablet ? 44 : Math.max(22, Math.min(32, stageWidth * 0.075));
+  const padY = isTablet ? 30 : Math.max(18, Math.min(26, stageHeight * 0.075));
+
+  const maxAvailRx = Math.min(stageWidth / 2 - padX, cx - padX, width - cx - padX);
+  const maxAvailRy = Math.min(stageHeight / 2 - padY, cy - padY, height - cy - padY);
+
+  const outerRx = Math.max(sunRadius * 1.85, maxAvailRx);
+  const targetAspect = isTablet ? 0.66 : 0.78;
+  const outerRy = Math.max(sunRadius * 1.4, Math.min(maxAvailRy, outerRx * targetAspect));
+
+  // Innermost orbit clears the Sun horizontally while grazing its upper/lower limb for realistic 3D transits
+  const innerRx = Math.min(outerRx * 0.44, Math.max(sunRadius * 1.24, outerRx * (isTablet ? 0.28 : 0.34)));
+  const innerRy = Math.min(outerRy * 0.44, Math.max(sunRadius * 0.86, outerRy * (isTablet ? 0.28 : 0.32)));
+
+  const radiiById = {} as Record<PlanetId, { rx: number; ry: number }>;
+  const spanRx = MAX_DESKTOP_RX - MIN_DESKTOP_RX;
+  for (const planet of SOLAR_PLANETS) {
+    const t = spanRx > 0 ? (planet.rx - MIN_DESKTOP_RX) / spanRx : 0;
+    radiiById[planet.id] = {
+      rx: Number((innerRx + t * (outerRx - innerRx)).toFixed(2)),
+      ry: Number((innerRy + t * (outerRy - innerRy)).toFixed(2)),
     };
   }
 
-  // Mobile portrait: compact elliptical system anchored precisely around the lower-center Sun sphere
   return {
-    cx: width * 0.5,
+    cx,
     cy,
-    scaleX: Math.min(0.46, (width * 0.52) / 724),
-    scaleY: Math.min(0.46, (height * 0.2) / 360),
+    scaleX: outerRx / MAX_DESKTOP_RX,
+    scaleY: outerRy / 360,
     isDesktop: false,
-    isTablet: false,
+    isTablet,
+    stageWidth,
+    stageHeight,
+    sunRadius,
+    innerHaloRadius: sunRadius * 1.26,
+    radiiById,
   };
 }
 
@@ -320,7 +403,7 @@ export const EARTH_MOON_CONFIG: LunarOrbitConfig = {
   periodSeconds: 14,
   initialAngleDeg: 38,
   axialSpinDuration: '68s',
-  sizeClass: 'h-3 w-3 sm:h-3.5 sm:w-3.5 lg:h-4 lg:w-4 xl:h-[17px] xl:w-[17px]',
+  sizeClass: 'h-2.5 w-2.5 md:h-3.5 md:w-3.5 lg:h-4 lg:w-4 xl:h-[17px] xl:w-[17px]',
   fallbackGradient:
     'radial-gradient(circle at 38% 36%, #e3e4e8 0%, #b1b4bc 42%, #747882 76%, #31343b 100%)',
   rimColor: 'rgba(238, 240, 246, 0.42)',
@@ -334,9 +417,12 @@ export function computeLunarOrbitRadii(width: number): { rx: number; ry: number 
     return { rx: 43, ry: 23 };
   }
   if (width >= 768) {
-    return { rx: 36, ry: 20 };
+    return { rx: 34, ry: 19 };
   }
-  return { rx: 28, ry: 16 };
+  if (width >= 415) {
+    return { rx: 24, ry: 14 };
+  }
+  return { rx: 21, ry: 12 };
 }
 
 /**

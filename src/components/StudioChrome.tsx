@@ -1,5 +1,5 @@
 import React from 'react';
-import { Compass, Moon, Sun } from 'lucide-react';
+import { Compass, Menu, Moon, Sun } from 'lucide-react';
 import { useTheme } from '../context/ThemeContext';
 import { NAV_STATIONS } from '../data/navigation';
 import { NavStation, SectionId } from '../types/portfolio';
@@ -27,7 +27,7 @@ export const StudioChrome: React.FC<StudioChromeProps> = ({
   const isDark = theme === 'dark';
 
   return (
-    <header className="pointer-events-none fixed inset-x-0 top-0 z-30 flex items-center justify-between px-5 py-4 sm:px-9 sm:py-7 lg:px-12">
+    <header className="pointer-events-none fixed inset-x-0 top-0 z-30 flex items-center justify-between px-4 py-3.5 sm:px-6 md:px-9 md:py-5 lg:px-12 lg:py-7">
       {/* Top-Left: ORBIT Brand Identity & Live Orbital Telemetry */}
       <div className="flex items-center gap-3.5">
         <button
@@ -64,10 +64,10 @@ export const StudioChrome: React.FC<StudioChromeProps> = ({
 
         <span
           aria-hidden="true"
-          className="hidden h-3.5 w-px bg-[var(--border-strong)] sm:inline-block"
+          className="hidden h-3.5 w-px bg-[var(--border-strong)] md:inline-block"
         />
 
-        <div className="hidden items-center gap-2.5 sm:flex">
+        <div className="hidden items-center gap-2.5 md:flex">
           <span className="font-mono-tech whitespace-nowrap text-[11px] tracking-[0.2em] text-[var(--solar-gold)] uppercase">
             {currentStation ? currentStation.index : '404'}
           </span>
@@ -89,7 +89,7 @@ export const StudioChrome: React.FC<StudioChromeProps> = ({
           onClick={onOpenOrbit}
           aria-label="Buka Orbit — Navigasi Radial (Pintasan: O)"
           title="Buka Orbit (O)"
-          className="cosmic-glass theme-transition pointer-events-auto hidden cursor-pointer items-center gap-2 rounded-full border border-[var(--border-subtle)] px-3.5 py-1.5 text-[11px] text-[var(--text-secondary)] transition-colors hover:border-[var(--solar-gold)] hover:text-[var(--text-primary)] focus:outline-none focus-visible:ring-2 focus-visible:ring-[var(--solar-gold)] sm:flex"
+          className="cosmic-glass theme-transition pointer-events-auto hidden cursor-pointer items-center gap-2 rounded-full border border-[var(--border-subtle)] px-3.5 py-1.5 text-[11px] text-[var(--text-secondary)] transition-colors hover:border-[var(--solar-gold)] hover:text-[var(--text-primary)] focus:outline-none focus-visible:ring-2 focus-visible:ring-[var(--solar-gold)] lg:flex"
         >
           <Compass aria-hidden="true" className="h-3.5 w-3.5 text-[var(--solar-gold)]" />
           <span className="font-mono-tech whitespace-nowrap tracking-[0.18em] uppercase">BUKA ORBIT</span>
@@ -106,10 +106,10 @@ export const StudioChrome: React.FC<StudioChromeProps> = ({
           aria-label={isDark ? 'Beralih ke Mode Terang' : 'Beralih ke Mode Gelap'}
           title={isDark ? 'Mode Gelap — Klik untuk Mode Terang' : 'Mode Terang — Klik untuk Mode Gelap'}
           data-testid="theme-toggle"
-          className="cosmic-glass theme-transition pointer-events-auto relative flex h-10 w-10 cursor-pointer items-center justify-center rounded-full border border-[var(--border-strong)] p-0 text-[var(--text-primary)] transition-colors hover:border-[var(--solar-gold)] focus:outline-none focus-visible:ring-2 focus-visible:ring-[var(--solar-gold)] sm:h-9 sm:w-auto sm:gap-2 sm:p-1 sm:pr-3"
+          className="cosmic-glass theme-transition pointer-events-auto relative flex h-9 w-9 cursor-pointer items-center justify-center rounded-full border border-[var(--border-strong)] p-0 text-[var(--text-primary)] transition-colors hover:border-[var(--solar-gold)] focus:outline-none focus-visible:ring-2 focus-visible:ring-[var(--solar-gold)] lg:h-9 lg:w-auto lg:gap-2 lg:p-1 lg:pr-3"
         >
-          {/* Compact icon-only indicator on mobile portrait (< sm) matching Master Reference */}
-          <span className="flex items-center justify-center text-[var(--solar-gold)] sm:hidden">
+          {/* Compact circular icon-only indicator on mobile & tablet (< lg) matching Responsive Reference */}
+          <span className="flex items-center justify-center text-[var(--solar-gold)] lg:hidden">
             {isDark ? (
               <Moon aria-hidden="true" className="h-4 w-4" />
             ) : (
@@ -117,8 +117,8 @@ export const StudioChrome: React.FC<StudioChromeProps> = ({
             )}
           </span>
 
-          {/* Sliding switch + label on tablet/desktop (sm+) */}
-          <span className="relative hidden h-7 w-12 items-center rounded-full bg-[var(--bg-surface)] p-1 sm:flex">
+          {/* Sliding switch + label on desktop (lg+) — preserved unchanged */}
+          <span className="relative hidden h-7 w-12 items-center rounded-full bg-[var(--bg-surface)] p-1 lg:flex">
             <span
               aria-hidden="true"
               className={`flex h-5 w-5 items-center justify-center rounded-full transition-transform duration-300 motion-reduce:transition-none ${
@@ -134,9 +134,21 @@ export const StudioChrome: React.FC<StudioChromeProps> = ({
               )}
             </span>
           </span>
-          <span className="font-mono-tech hidden whitespace-nowrap text-[10px] tracking-[0.16em] text-[var(--text-secondary)] uppercase sm:inline">
+          <span className="font-mono-tech hidden whitespace-nowrap text-[10px] tracking-[0.16em] text-[var(--text-secondary)] uppercase lg:inline">
             {isDark ? 'MODE GELAP' : 'MODE TERANG'}
           </span>
+        </button>
+
+        {/* Compact Radial Navigation Menu Trigger on Mobile & Tablet (< lg) matching Responsive Reference */}
+        <button
+          type="button"
+          onClick={onOpenOrbit}
+          aria-label="Buka Menu Navigasi Orbit"
+          title="Buka Navigasi Orbit"
+          data-testid="mobile-orbit-menu"
+          className="cosmic-glass theme-transition pointer-events-auto flex h-9 w-9 cursor-pointer items-center justify-center rounded-full border border-[var(--border-strong)] text-[var(--text-primary)] transition-colors hover:border-[var(--solar-gold)] hover:text-[var(--solar-gold)] focus:outline-none focus-visible:ring-2 focus-visible:ring-[var(--solar-gold)] lg:hidden"
+        >
+          <Menu aria-hidden="true" className="h-4 w-4" />
         </button>
       </div>
     </header>

@@ -3,6 +3,7 @@ import { AnimatePresence, motion } from 'framer-motion';
 import { ArrowUpRight, RotateCcw, RotateCw, Volume2, VolumeX, X } from 'lucide-react';
 import { useTheme } from '../context/ThemeContext';
 import { NAV_STATIONS } from '../data/navigation';
+import { getResponsiveSunSize } from '../data/solarOrbits';
 import { NavStation, SectionId } from '../types/portfolio';
 import { resolveAssetUrl } from '../utils/assetUrl';
 import { acquireBodyScrollLock, getFocusableElements } from '../utils/dialog';
@@ -694,7 +695,8 @@ export const OrbitNavigation: React.FC<OrbitNavigationProps> = ({
         ? 410
         : 492;
   const orbitRadius = Math.round(wheelSize * 0.39);
-  const sunHomeSize = isCompact ? 104 : viewport.width < 1024 ? 124 : isShort ? 152 : 196;
+  const isDesktop = viewport.width >= 1024;
+  const sunHomeSize = getResponsiveSunSize(viewport.width, viewport.height);
   const sunOpenSize = Math.round(wheelSize * 0.3);
 
   const displayAngle = (((Math.round(-rotation) % 360) + 360) % 360)
@@ -726,9 +728,19 @@ export const OrbitNavigation: React.FC<OrbitNavigationProps> = ({
             animate={{ opacity: 1, scale: 1 }}
             exit={{ opacity: 0, scale: 0.92 }}
             transition={{ duration: 0.42, ease: [0.22, 1, 0.36, 1] }}
+            style={
+              isHome && !isDesktop
+                ? {
+                    left: 'var(--solar-stage-cx, 50%)',
+                    top: 'var(--solar-stage-cy, 66vh)',
+                  }
+                : undefined
+            }
             className={
               isHome
-                ? 'fixed bottom-[10.5vh] left-1/2 z-20 -translate-x-1/2 lg:bottom-auto lg:top-1/2 lg:-translate-y-1/2'
+                ? isDesktop
+                  ? 'fixed left-1/2 top-1/2 z-20 -translate-x-1/2 -translate-y-1/2'
+                  : 'fixed z-20 -translate-x-1/2 -translate-y-1/2'
                 : 'fixed bottom-6 left-1/2 z-40 -translate-x-1/2'
             }
           >
@@ -770,12 +782,12 @@ export const OrbitNavigation: React.FC<OrbitNavigationProps> = ({
                   />
                 </motion.button>
 
-                {/* Reference-Inspired Solar Telemetry Callout Placard (Desktop xl+) */}
+                {/* Reference-Inspired Solar Telemetry Callout Placard (Tablet md..lg + Desktop xl+) */}
                 <div
                   aria-hidden="true"
-                  className="pointer-events-none absolute -top-3 left-[88%] hidden items-start xl:flex"
+                  className="pointer-events-none absolute -top-2 left-[84%] hidden items-start md:flex lg:hidden xl:-top-3 xl:left-[88%] xl:flex"
                 >
-                  <svg viewBox="0 0 46 34" className="mt-2 h-8 w-11 shrink-0 overflow-visible">
+                  <svg viewBox="0 0 46 34" className="mt-2 h-7 w-9 shrink-0 overflow-visible xl:h-8 xl:w-11">
                     <circle cx="4" cy="28" r="2.5" fill="var(--solar-bright)" />
                     <polyline
                       points="4,28 20,10 46,10"
@@ -784,17 +796,17 @@ export const OrbitNavigation: React.FC<OrbitNavigationProps> = ({
                       strokeWidth="1"
                     />
                   </svg>
-                  <div className="cosmic-glass w-48 border border-[var(--border-subtle)] px-3 py-2 text-left shadow-[var(--shadow-subtle)]">
-                    <p className="font-mono-tech text-[10px] font-medium tracking-[0.2em] text-[var(--solar-gold)] uppercase">
+                  <div className="cosmic-glass w-40 border border-[var(--border-subtle)] px-2.5 py-2 text-left shadow-[var(--shadow-subtle)] xl:w-48 xl:px-3">
+                    <p className="font-mono-tech text-[9.5px] font-medium tracking-[0.18em] text-[var(--solar-gold)] uppercase xl:text-[10px] xl:tracking-[0.2em]">
                       MATAHARI · PUSAT ORBIT
                     </p>
-                    <p className="mt-1 text-[11px] leading-snug text-[var(--text-secondary)]">
+                    <p className="mt-1 text-[10.5px] leading-snug text-[var(--text-secondary)] xl:text-[11px]">
                       Klik Matahari untuk membuka &amp; memutar 6 stasiun.
                     </p>
                   </div>
                 </div>
 
-                {/* Tactile label cue beneath Sun */}
+                {/* Tactile label cue beneath Sun (Desktop lg+ preserved; on Mobile/Tablet relocated cleanly outside orbits) */}
                 <button
                   ref={sunLabelTriggerRef}
                   type="button"
@@ -804,7 +816,7 @@ export const OrbitNavigation: React.FC<OrbitNavigationProps> = ({
                     orbitAudio.unlock();
                     onOpenChange(true);
                   }}
-                  className="cosmic-glass font-mono-tech mt-3.5 flex cursor-pointer items-center gap-2 whitespace-nowrap rounded-full border border-[var(--border-subtle)] px-3.5 py-1.5 text-[10px] tracking-[0.22em] text-[var(--text-secondary)] uppercase transition-colors hover:border-[var(--solar-gold)] hover:text-[var(--solar-gold)] focus:outline-none focus-visible:ring-2 focus-visible:ring-[var(--solar-gold)] sm:mt-5"
+                  className="cosmic-glass font-mono-tech mt-5 hidden cursor-pointer items-center gap-2 whitespace-nowrap rounded-full border border-[var(--border-subtle)] px-3.5 py-1.5 text-[10px] tracking-[0.22em] text-[var(--text-secondary)] uppercase transition-colors hover:border-[var(--solar-gold)] hover:text-[var(--solar-gold)] focus:outline-none focus-visible:ring-2 focus-visible:ring-[var(--solar-gold)] lg:flex"
                 >
                   <span
                     aria-hidden="true"
