@@ -13,7 +13,7 @@
 export type OrbitSoundType = 'tick' | 'snap' | 'select' | 'open' | 'close';
 
 const STORAGE_KEY = 'orbit-sound-enabled';
-const MASTER_VOLUME = 0.28;
+const MASTER_VOLUME = 0.99;
 const MIN_TICK_INTERVAL_MS = 48;
 const SNAP_SUPPRESS_AFTER_TICK_MS = 115;
 
