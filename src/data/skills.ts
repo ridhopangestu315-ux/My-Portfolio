@@ -3,10 +3,9 @@ import { SkillCategory } from '../types/portfolio';
 /**
  * KONSTELASI TEKNOLOGI — DATA KEAHLIAN RIDHO PANGESTU
  *
- * Seluruh data bersifat faktual berdasarkan informasi yang dikonfirmasi pemilik
- * (Mahasiswa Informatika — Institut Teknologi Adhi Tama Surabaya / ITATS).
- * Tidak mencantumkan persentase, rating bintang, atau klaim tingkat penguasaan
- * yang belum memiliki dasar pengukuran.
+ * Seluruh data bersifat faktual dan jujur menggambarkan tahap belajar & eksplorasi
+ * sebagai Mahasiswa Informatika (Institut Teknologi Adhi Tama Surabaya / ITATS).
+ * Tanpa persentase penguasaan, rating bintang, maupun klaim tingkat keahlian.
  */
 export const SKILLS_DATA: SkillCategory[] = [
   {
@@ -15,61 +14,61 @@ export const SKILLS_DATA: SkillCategory[] = [
     title: 'Bahasa Pemrograman',
     shortTitle: 'Pemrograman',
     statement:
-      'Bahasa pemrograman yang saya pelajari dan gunakan dalam eksplorasi logika, pemrograman terstruktur, serta pengembangan perangkat lunak.',
+      'Bahasa pemrograman yang sedang saya pelajari dan gunakan dalam proses belajar logika, algoritma, serta eksplorasi pengembangan perangkat lunak.',
     accent: 'gold',
-    hubPos: { x: 22, y: 20 },
+    hubPos: { x: 22, y: 19 },
     connections: [
       [0, 1],
-      [1, 2],
-      [0, 3],
+      [0, 2],
+      [1, 3],
+      [2, 4],
       [3, 4],
-      [1, 4],
     ],
     items: [
       {
         id: 'javascript',
         name: 'JavaScript',
         description:
-          'Bahasa pemrograman yang digunakan untuk membangun interaktivitas dan logika pada pengembangan web.',
-        skyPos: { x: 11, y: 20 },
-        focusPos: { x: 18, y: 34 },
+          'Sedang dipelajari untuk membangun interaktivitas dasar dan logika antarmuka pada pengembangan web.',
+        skyPos: { x: 28, y: 16 },
+        focusPos: { x: 50, y: 24 },
         starSize: 'lg',
       },
       {
         id: 'php',
         name: 'PHP',
         description:
-          'Bahasa pemrograman sisi server yang dipelajari untuk mendukung pengembangan aplikasi web dinamis.',
-        skyPos: { x: 21, y: 13 },
-        focusPos: { x: 44, y: 24 },
+          'Pernah digunakan dalam proses belajar pemrograman sisi server dan masih perlu pendalaman lebih lanjut.',
+        skyPos: { x: 17, y: 24 },
+        focusPos: { x: 24, y: 44 },
         starSize: 'md',
       },
       {
         id: 'java',
         name: 'Java',
         description:
-          'Bahasa pemrograman berorientasi objek yang digunakan dalam pembelajaran algoritma dan struktur program.',
-        skyPos: { x: 32, y: 18 },
-        focusPos: { x: 78, y: 30 },
+          'Digunakan dalam pembelajaran pemrograman berorientasi objek dan terus dikembangkan pemahamannya.',
+        skyPos: { x: 39, y: 24 },
+        focusPos: { x: 76, y: 44 },
+        starSize: 'md',
+      },
+      {
+        id: 'cpp',
+        name: 'C++',
+        description:
+          'Dipakai dalam proses belajar dasar algoritma, struktur data, dan logika pemrograman terstruktur.',
+        skyPos: { x: 21, y: 34 },
+        focusPos: { x: 34, y: 74 },
         starSize: 'md',
       },
       {
         id: 'python',
         name: 'Python',
         description:
-          'Bahasa pemrograman serbaguna yang digunakan untuk penulisan skrip, logika pemrograman, dan eksplorasi komputasi.',
-        skyPos: { x: 15, y: 32 },
-        focusPos: { x: 30, y: 68 },
+          'Sedang dieksplorasi untuk penulisan skrip sederhana, logika pemrograman, dan kebutuhan belajar Informatika.',
+        skyPos: { x: 35, y: 34 },
+        focusPos: { x: 66, y: 74 },
         starSize: 'lg',
-      },
-      {
-        id: 'cpp',
-        name: 'C++',
-        description:
-          'Bahasa pemrograman yang dipelajari untuk memahami dasar algoritma, struktur data, dan logika sistem.',
-        skyPos: { x: 27, y: 30 },
-        focusPos: { x: 66, y: 66 },
-        starSize: 'md',
       },
     ],
   },
@@ -79,40 +78,39 @@ export const SKILLS_DATA: SkillCategory[] = [
     title: 'Pengembangan Web',
     shortTitle: 'Web',
     statement:
-      'Teknologi dasar dan pustaka antarmuka yang saya gunakan untuk menyusun struktur, tampilan, dan interaksi halaman web.',
+      'Teknologi dasar dan pustaka web yang sedang saya pelajari dan kembangkan untuk menyusun struktur serta tampilan antarmuka.',
     accent: 'blue',
-    hubPos: { x: 56, y: 16 },
+    hubPos: { x: 56, y: 15 },
     connections: [
-      [0, 1],
-      [1, 2],
       [0, 2],
+      [1, 2],
     ],
     items: [
       {
         id: 'html',
         name: 'HTML',
         description:
-          'Bahasa markah standar untuk menyusun struktur konten dan semantik halaman web.',
-        skyPos: { x: 46, y: 16 },
-        focusPos: { x: 24, y: 36 },
+          'Digunakan dalam proses belajar menyusun struktur konten dan semantik halaman web.',
+        skyPos: { x: 62, y: 18 },
+        focusPos: { x: 26, y: 36 },
         starSize: 'md',
       },
       {
         id: 'css',
         name: 'CSS',
         description:
-          'Bahasa gaya untuk mengatur tata letak, tipografi, warna, dan responsivitas tampilan web.',
-        skyPos: { x: 55, y: 27 },
-        focusPos: { x: 52, y: 66 },
+          'Terus dipelajari untuk mengatur tata letak, tipografi, warna, dan tampilan responsif.',
+        skyPos: { x: 82, y: 18 },
+        focusPos: { x: 74, y: 36 },
         starSize: 'md',
       },
       {
         id: 'react',
         name: 'React',
         description:
-          'Pustaka JavaScript berbasis komponen untuk membangun antarmuka web yang terstruktur dan interaktif.',
-        skyPos: { x: 64, y: 15 },
-        focusPos: { x: 78, y: 34 },
+          'Sedang dipelajari dan didalami untuk membangun antarmuka web berbasis komponen.',
+        skyPos: { x: 72, y: 30 },
+        focusPos: { x: 50, y: 68 },
         starSize: 'lg',
       },
     ],
@@ -123,26 +121,26 @@ export const SKILLS_DATA: SkillCategory[] = [
     title: 'Basis Data',
     shortTitle: 'Basis Data',
     statement:
-      'Pengelolaan basis data relasional dan penulisan kueri untuk mendukung penyimpanan informasi yang terstruktur.',
+      'Konsep basis data relasional dan penulisan kueri yang pernah digunakan dalam proses belajar serta perlu pendalaman lebih lanjut.',
     accent: 'violet',
-    hubPos: { x: 84, y: 28 },
+    hubPos: { x: 84, y: 30 },
     connections: [[0, 1]],
     items: [
       {
         id: 'mysql',
         name: 'MySQL',
         description:
-          'Sistem manajemen basis data relasional yang digunakan untuk menyimpan dan mengelola data terstruktur.',
-        skyPos: { x: 78, y: 17 },
-        focusPos: { x: 32, y: 48 },
+          'Pernah digunakan dalam proses belajar penyimpanan serta pengelolaan data relasional.',
+        skyPos: { x: 77, y: 50 },
+        focusPos: { x: 32, y: 50 },
         starSize: 'lg',
       },
       {
         id: 'sql',
         name: 'SQL',
         description:
-          'Bahasa kueri terstruktur untuk mendefinisikan skema tabel, mengambil, dan mengelola data relasional.',
-        skyPos: { x: 89, y: 28 },
+          'Sedang dipelajari untuk menulis kueri dasar dan memahami pengolahan data pada tabel relasional.',
+        skyPos: { x: 91, y: 50 },
         focusPos: { x: 68, y: 50 },
         starSize: 'md',
       },
@@ -156,38 +154,37 @@ export const SKILLS_DATA: SkillCategory[] = [
     statement:
       'Perangkat kreatif yang saya gunakan untuk mengeksplorasi desain visual, editing, dan pengembangan konten kreatif.',
     accent: 'gold',
-    hubPos: { x: 18, y: 52 },
+    hubPos: { x: 80, y: 69 },
     connections: [
       [0, 1],
       [0, 2],
-      [1, 2],
     ],
     items: [
       {
         id: 'figma',
         name: 'Figma',
         description:
-          'Perangkat desain antarmuka yang digunakan untuk mengeksplorasi tata letak, komposisi visual, dan purwarupa.',
-        skyPos: { x: 11, y: 51 },
-        focusPos: { x: 22, y: 36 },
+          'Digunakan untuk eksplorasi tata letak antarmuka, komposisi visual, dan belajar perancangan desain.',
+        skyPos: { x: 80, y: 76 },
+        focusPos: { x: 50, y: 30 },
         starSize: 'lg',
       },
       {
         id: 'canva',
         name: 'Canva',
         description:
-          'Perangkat desain grafis untuk menyusun materi visual, presentasi, dan eksplorasi konten kreatif.',
-        skyPos: { x: 26, y: 50 },
-        focusPos: { x: 78, y: 34 },
+          'Digunakan untuk menyusun materi visual, presentasi, dan latihan eksplorasi desain grafis.',
+        skyPos: { x: 71, y: 88 },
+        focusPos: { x: 26, y: 70 },
         starSize: 'md',
       },
       {
         id: 'alight-motion',
         name: 'Alight Motion',
         description:
-          'Aplikasi editing dan motion graphics yang digunakan untuk mengeksplorasi animasi serta konten visual bergerak.',
-        skyPos: { x: 18, y: 65 },
-        focusPos: { x: 50, y: 68 },
+          'Digunakan untuk mengeksplorasi editing dan motion graphics sederhana dalam proses belajar kreatif.',
+        skyPos: { x: 89, y: 88 },
+        focusPos: { x: 74, y: 70 },
         starSize: 'md',
       },
     ],
@@ -200,13 +197,11 @@ export const SKILLS_DATA: SkillCategory[] = [
     statement:
       'Saya senang mengeksplorasi teknologi AI dan memanfaatkannya sebagai rekan kolaborasi dalam proses kreatif, pengembangan ide, serta penyelesaian berbagai pekerjaan.',
     accent: 'violet',
-    hubPos: { x: 52, y: 48 },
+    hubPos: { x: 50, y: 82 },
     connections: [
       [0, 1],
       [0, 2],
       [1, 3],
-      [2, 3],
-      [0, 3],
     ],
     items: [
       {
@@ -214,10 +209,9 @@ export const SKILLS_DATA: SkillCategory[] = [
         name: 'Eksplorasi Ide dengan AI',
         shortLabel: 'Eksplorasi Ide',
         description:
-          'Menggunakan AI sebagai alat bantu untuk mengeksplorasi gagasan awal, sudut pandang baru, dan kemungkinan konsep.',
-        usageNote: 'Bagian dari alur kerja eksplorasi dan adaptasi terhadap perkembangan teknologi.',
-        skyPos: { x: 44, y: 46 },
-        focusPos: { x: 25, y: 32 },
+          'Menggunakan AI sebagai alat bantu untuk mengeksplorasi gagasan awal dan memperluas sudut pandang saat belajar.',
+        skyPos: { x: 42, y: 75 },
+        focusPos: { x: 30, y: 32 },
         starSize: 'lg',
       },
       {
@@ -225,32 +219,29 @@ export const SKILLS_DATA: SkillCategory[] = [
         name: 'Kolaborasi Konsep Desain',
         shortLabel: 'Konsep Desain',
         description:
-          'Berkolaborasi dengan AI dalam proses kreatif untuk menyusun arahan visual dan mengembangkan konsep desain.',
-        usageNote: 'Digunakan sebagai rekan diskusi kreatif tanpa menggantikan pertimbangan desain personal.',
-        skyPos: { x: 63, y: 44 },
-        focusPos: { x: 75, y: 30 },
+          'Berkolaborasi dengan AI dalam proses kreatif untuk mengeksplorasi dan mengembangkan konsep desain.',
+        skyPos: { x: 58, y: 75 },
+        focusPos: { x: 70, y: 32 },
         starSize: 'lg',
-      },
-      {
-        id: 'ai-creative-workflow-item',
-        name: 'Alur Kerja Kreatif & Penyelesaian Tugas',
-        shortLabel: 'Alur Kerja AI',
-        description:
-          'Memanfaatkan AI dalam proses kreatif, penyusunan alur kerja, dan penyelesaian berbagai tugas secara terstruktur.',
-        usageNote: 'Berfokus pada efisiensi kolaborasi dalam pengerjaan sehari-hari.',
-        skyPos: { x: 46, y: 65 },
-        focusPos: { x: 28, y: 70 },
-        starSize: 'md',
       },
       {
         id: 'ai-tech-exploration',
         name: 'Eksplorasi Solusi Teknologi',
         shortLabel: 'Solusi Teknologi',
         description:
-          'Menggunakan AI untuk membantu memahami konsep teknis dan mengeksplorasi alternatif solusi teknologi.',
-        usageNote: 'Mendukung proses belajar mandiri sebagai mahasiswa Informatika.',
-        skyPos: { x: 66, y: 62 },
-        focusPos: { x: 73, y: 68 },
+          'Menggunakan AI untuk membantu memahami materi teknis dan mengeksplorasi alternatif solusi teknologi.',
+        skyPos: { x: 38, y: 89 },
+        focusPos: { x: 26, y: 72 },
+        starSize: 'md',
+      },
+      {
+        id: 'ai-creative-workflow-item',
+        name: 'Alur Kerja Kreatif & Penyelesaian Tugas',
+        shortLabel: 'Alur Kerja AI',
+        description:
+          'Memanfaatkan AI sebagai alat bantu dalam alur kerja kreatif dan penyelesaian berbagai tugas belajar.',
+        skyPos: { x: 62, y: 89 },
+        focusPos: { x: 74, y: 72 },
         starSize: 'md',
       },
     ],
@@ -261,26 +252,26 @@ export const SKILLS_DATA: SkillCategory[] = [
     title: 'Perangkat dan Tools',
     shortTitle: 'Perangkat & Tools',
     statement:
-      'Perangkat version control dan kolaborasi untuk mencatat riwayat perubahan serta mengelola repositori kode.',
+      'Perangkat version control dan kolaborasi yang sedang saya pelajari serta gunakan untuk mengelola repositori kode.',
     accent: 'blue',
-    hubPos: { x: 26, y: 80 },
+    hubPos: { x: 20, y: 74 },
     connections: [[0, 1]],
     items: [
       {
         id: 'git',
         name: 'Git',
         description:
-          'Sistem version control terdistribusi untuk melacak perubahan dan mengelola riwayat pengembangan kode.',
-        skyPos: { x: 15, y: 84 },
-        focusPos: { x: 32, y: 48 },
+          'Sedang dipelajari untuk mencatat riwayat perubahan kode dan memahami alur version control.',
+        skyPos: { x: 10, y: 81 },
+        focusPos: { x: 32, y: 50 },
         starSize: 'lg',
       },
       {
         id: 'github',
         name: 'GitHub',
         description:
-          'Platform hosting repositori untuk menyimpan kode, dokumentasi, dan berkolaborasi berbasis Git.',
-        skyPos: { x: 31, y: 82 },
+          'Digunakan untuk menyimpan proyek latihan, dokumentasi belajar, dan kolaborasi berbasis Git.',
+        skyPos: { x: 25, y: 81 },
         focusPos: { x: 68, y: 50 },
         starSize: 'md',
       },
@@ -292,40 +283,40 @@ export const SKILLS_DATA: SkillCategory[] = [
     title: 'Teknologi dan Sistem',
     shortTitle: 'Teknologi & Sistem',
     statement:
-      'Lingkungan komputasi, sistem operasi, dan dasar jaringan yang saya pelajari dalam perjalanan studi Informatika.',
+      'Lingkungan komputasi, sistem operasi, dan dasar jaringan yang pernah digunakan dalam perkuliahan serta terus didalami.',
     accent: 'gold',
-    hubPos: { x: 76, y: 76 },
+    hubPos: { x: 17, y: 46 },
     connections: [
       [0, 1],
-      [1, 2],
       [0, 2],
+      [1, 2],
     ],
     items: [
       {
         id: 'matlab',
         name: 'MATLAB',
         description:
-          'Lingkungan komputasi numerik yang digunakan untuk pemodelan matematis dan analisis teknis.',
-        skyPos: { x: 72, y: 85 },
-        focusPos: { x: 24, y: 36 },
+          'Pernah digunakan dalam proses belajar komputasi numerik dan latihan pemodelan matematis.',
+        skyPos: { x: 17, y: 50 },
+        focusPos: { x: 50, y: 30 },
         starSize: 'md',
       },
       {
         id: 'linux',
         name: 'Linux',
         description:
-          'Sistem operasi berbasis sumber terbuka yang digunakan untuk mengenal lingkungan sistem dan baris perintah.',
-        skyPos: { x: 81, y: 74 },
-        focusPos: { x: 52, y: 66 },
+          'Sedang dieksplorasi untuk mengenal lingkungan sistem operasi sumber terbuka dan baris perintah.',
+        skyPos: { x: 9, y: 61 },
+        focusPos: { x: 26, y: 70 },
         starSize: 'lg',
       },
       {
         id: 'networking',
         name: 'Networking',
         description:
-          'Pemahaman dasar mengenai konsep jaringan komputer, komunikasi data, dan konektivitas sistem.',
-        skyPos: { x: 89, y: 86 },
-        focusPos: { x: 78, y: 34 },
+          'Sedang dipelajari pada tingkat dasar mengenai konsep jaringan komputer dan komunikasi data.',
+        skyPos: { x: 26, y: 61 },
+        focusPos: { x: 74, y: 70 },
         starSize: 'md',
       },
     ],
@@ -336,8 +327,7 @@ export const SKILLS_DATA: SkillCategory[] = [
 export const CONSTELLATION_BRIDGES: Array<{ fromSkillId: string; toSkillId: string }> = [
   { fromSkillId: 'java', toSkillId: 'html' },
   { fromSkillId: 'react', toSkillId: 'mysql' },
-  { fromSkillId: 'canva', toSkillId: 'ai-idea-exploration' },
-  { fromSkillId: 'css', toSkillId: 'ai-design-collaboration' },
-  { fromSkillId: 'github', toSkillId: 'ai-creative-workflow-item' },
-  { fromSkillId: 'ai-tech-exploration', toSkillId: 'linux' },
+  { fromSkillId: 'python', toSkillId: 'matlab' },
+  { fromSkillId: 'github', toSkillId: 'ai-tech-exploration' },
+  { fromSkillId: 'ai-creative-workflow-item', toSkillId: 'canva' },
 ];

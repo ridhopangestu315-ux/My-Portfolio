@@ -1,25 +1,25 @@
 import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { AnimatePresence, motion } from 'framer-motion';
-import { RotateCcw, Sparkles } from 'lucide-react';
+import { RotateCcw, X } from 'lucide-react';
 import { useTheme } from '../context/ThemeContext';
 import { CONSTELLATION_BRIDGES, SKILLS_DATA } from '../data/skills';
 import { ConstellationAccent, SkillCategory, SkillCategoryId, SkillEntry } from '../types/portfolio';
-
-export interface SelectedSkillRef {
-  category: SkillCategory;
-  skill: SkillEntry;
-}
+import { resolveAssetUrl } from '../utils/assetUrl';
 
 interface SkillConstellationCanvasProps {
   activeCategory: 'ALL' | SkillCategoryId;
-  selectedSkillId: string;
-  onSelectSkill: (skillId: string) => void;
+  selectedSkillId: string | null;
+  onSelectSkill: (skillId: string | null) => void;
   onSelectCategory: (categoryId: 'ALL' | SkillCategoryId) => void;
   onResetFilter: () => void;
 }
 
 interface AccentPalette {
   core: string;
+  pillBorderDark: string;
+  pillBorderLight: string;
+  pillTextDark: string;
+  pillTextLight: string;
   haloDark: string;
   haloLight: string;
   lineActiveDark: string;
@@ -32,68 +32,88 @@ interface AccentPalette {
 const ACCENT_PALETTES: Record<ConstellationAccent, AccentPalette> = {
   gold: {
     core: 'var(--solar-gold)',
-    haloDark: 'rgba(245, 193, 92, 0.42)',
-    haloLight: 'rgba(154, 101, 24, 0.28)',
-    lineActiveDark: 'rgba(245, 193, 92, 0.68)',
-    lineActiveLight: 'rgba(154, 101, 24, 0.62)',
-    lineIdleDark: 'rgba(245, 193, 92, 0.24)',
-    lineIdleLight: 'rgba(154, 101, 24, 0.26)',
+    pillBorderDark: 'rgba(245, 193, 92, 0.52)',
+    pillBorderLight: 'rgba(154, 101, 24, 0.5)',
+    pillTextDark: '#f6d68e',
+    pillTextLight: '#7b4e0d',
+    haloDark: 'rgba(245, 193, 92, 0.48)',
+    haloLight: 'rgba(154, 101, 24, 0.3)',
+    lineActiveDark: 'rgba(245, 193, 92, 0.72)',
+    lineActiveLight: 'rgba(154, 101, 24, 0.66)',
+    lineIdleDark: 'rgba(245, 193, 92, 0.3)',
+    lineIdleLight: 'rgba(154, 101, 24, 0.3)',
     badgeText: 'text-[var(--solar-gold)]',
   },
   blue: {
     core: 'var(--accent)',
-    haloDark: 'rgba(120, 152, 255, 0.44)',
-    haloLight: 'rgba(44, 78, 196, 0.28)',
-    lineActiveDark: 'rgba(120, 152, 255, 0.72)',
-    lineActiveLight: 'rgba(44, 78, 196, 0.64)',
-    lineIdleDark: 'rgba(120, 152, 255, 0.25)',
-    lineIdleLight: 'rgba(44, 78, 196, 0.26)',
+    pillBorderDark: 'rgba(120, 152, 255, 0.54)',
+    pillBorderLight: 'rgba(44, 78, 196, 0.48)',
+    pillTextDark: '#b8ccff',
+    pillTextLight: '#1e3fb0',
+    haloDark: 'rgba(120, 152, 255, 0.48)',
+    haloLight: 'rgba(44, 78, 196, 0.3)',
+    lineActiveDark: 'rgba(120, 152, 255, 0.74)',
+    lineActiveLight: 'rgba(44, 78, 196, 0.66)',
+    lineIdleDark: 'rgba(120, 152, 255, 0.3)',
+    lineIdleLight: 'rgba(44, 78, 196, 0.3)',
     badgeText: 'text-[var(--accent)]',
   },
   violet: {
     core: 'var(--accent-violet)',
-    haloDark: 'rgba(167, 148, 255, 0.44)',
-    haloLight: 'rgba(90, 66, 196, 0.28)',
-    lineActiveDark: 'rgba(167, 148, 255, 0.72)',
-    lineActiveLight: 'rgba(90, 66, 196, 0.64)',
-    lineIdleDark: 'rgba(167, 148, 255, 0.26)',
-    lineIdleLight: 'rgba(90, 66, 196, 0.26)',
+    pillBorderDark: 'rgba(167, 148, 255, 0.54)',
+    pillBorderLight: 'rgba(90, 66, 196, 0.48)',
+    pillTextDark: '#d0c4ff',
+    pillTextLight: '#4932a8',
+    haloDark: 'rgba(167, 148, 255, 0.48)',
+    haloLight: 'rgba(90, 66, 196, 0.3)',
+    lineActiveDark: 'rgba(167, 148, 255, 0.74)',
+    lineActiveLight: 'rgba(90, 66, 196, 0.66)',
+    lineIdleDark: 'rgba(167, 148, 255, 0.32)',
+    lineIdleLight: 'rgba(90, 66, 196, 0.3)',
     badgeText: 'text-[var(--accent-violet)]',
   },
 };
 
-/** Subtle deterministic ambient dust stars inside the observatory canvas */
+/** Pill badge anchor coordinates on the full 7-cluster sky map (matching radial reference around central Sun) */
+const CLUSTER_PILL_POS: Record<SkillCategoryId, { x: number; y: number }> = {
+  'programming-languages': { x: 28, y: 6.5 },
+  'web-development': { x: 72, y: 7.5 },
+  database: { x: 84, y: 40 },
+  'design-editing': { x: 80, y: 66.5 },
+  'ai-creative-workflow': { x: 50, y: 65.5 },
+  'tools-collaboration': { x: 17.5, y: 70.5 },
+  'technology-systems': { x: 17.5, y: 40 },
+};
+
+/** Deterministic ambient star dust inside the sky canvas */
 const AMBIENT_STARS = [
-  { x: 6, y: 9, r: 1.1, o: 0.45 },
-  { x: 18, y: 6, r: 0.9, o: 0.35 },
-  { x: 37, y: 8, r: 1.2, o: 0.4 },
-  { x: 52, y: 7, r: 0.9, o: 0.32 },
-  { x: 71, y: 9, r: 1.1, o: 0.42 },
-  { x: 93, y: 12, r: 1.0, o: 0.38 },
-  { x: 5, y: 39, r: 1.0, o: 0.35 },
-  { x: 37, y: 38, r: 1.2, o: 0.46 },
-  { x: 75, y: 39, r: 0.9, o: 0.36 },
-  { x: 94, y: 45, r: 1.2, o: 0.42 },
-  { x: 8, y: 73, r: 0.9, o: 0.34 },
-  { x: 38, y: 76, r: 1.1, o: 0.4 },
-  { x: 57, y: 84, r: 1.2, o: 0.44 },
-  { x: 94, y: 69, r: 0.9, o: 0.35 },
-  { x: 48, y: 92, r: 1.0, o: 0.38 },
-  { x: 64, y: 91, r: 0.9, o: 0.3 },
+  { x: 5, y: 12, r: 1.1, o: 0.45 },
+  { x: 14, y: 8, r: 0.9, o: 0.34 },
+  { x: 47, y: 10, r: 1.2, o: 0.42 },
+  { x: 56, y: 14, r: 0.9, o: 0.34 },
+  { x: 92, y: 11, r: 1.1, o: 0.44 },
+  { x: 95, y: 29, r: 1.0, o: 0.36 },
+  { x: 4, y: 34, r: 1.0, o: 0.38 },
+  { x: 42, y: 44, r: 1.1, o: 0.36 },
+  { x: 64, y: 43, r: 1.0, o: 0.38 },
+  { x: 95, y: 62, r: 1.1, o: 0.42 },
+  { x: 6, y: 71, r: 0.9, o: 0.34 },
+  { x: 33, y: 66, r: 1.0, o: 0.36 },
+  { x: 67, y: 64, r: 1.0, o: 0.36 },
+  { x: 14, y: 94, r: 1.1, o: 0.4 },
+  { x: 50, y: 96, r: 1.0, o: 0.34 },
+  { x: 93, y: 95, r: 0.9, o: 0.38 },
 ];
 
-/** Decorative mobile overview hub filaments connecting the 7 category hubs */
+/** Decorative mobile overview filaments connecting the 7 category hubs around the center Sun */
 const MOBILE_HUB_LINKS: Array<[number, number]> = [
   [0, 1],
   [1, 2],
-  [0, 3],
-  [1, 4],
+  [2, 3],
   [3, 4],
-  [2, 4],
-  [3, 5],
   [4, 5],
-  [4, 6],
-  [2, 6],
+  [5, 6],
+  [6, 0],
 ];
 
 export const SkillConstellationCanvas: React.FC<SkillConstellationCanvasProps> = ({
@@ -112,8 +132,8 @@ export const SkillConstellationCanvas: React.FC<SkillConstellationCanvasProps> =
   );
   const [hoveredSkillId, setHoveredSkillId] = useState<string | null>(null);
   const [hoveredCatId, setHoveredCatId] = useState<SkillCategoryId | null>(null);
+  const [sunImgError, setSunImgError] = useState(false);
 
-  // Track observatory container width cleanly via ResizeObserver
   useEffect(() => {
     const el = containerRef.current;
     if (!el) return;
@@ -154,7 +174,7 @@ export const SkillConstellationCanvas: React.FC<SkillConstellationCanvasProps> =
   );
 
   const skillById = useMemo(() => {
-    const map = new Map<string, SelectedSkillRef>();
+    const map = new Map<string, { category: SkillCategory; skill: SkillEntry }>();
     for (const category of SKILLS_DATA) {
       for (const skill of category.items) {
         map.set(skill.id, { category, skill });
@@ -163,10 +183,10 @@ export const SkillConstellationCanvas: React.FC<SkillConstellationCanvasProps> =
     return map;
   }, []);
 
-  const selectedEntry = skillById.get(selectedSkillId) ?? visibleFlatNodes[0] ?? null;
+  const selectedEntry = selectedSkillId ? (skillById.get(selectedSkillId) ?? null) : null;
   const highlightedCategoryId =
     hoveredCatId ??
-    (hoveredSkillId ? skillById.get(hoveredSkillId)?.category.id ?? null : null) ??
+    (hoveredSkillId ? (skillById.get(hoveredSkillId)?.category.id ?? null) : null) ??
     selectedEntry?.category.id ??
     null;
 
@@ -184,9 +204,13 @@ export const SkillConstellationCanvas: React.FC<SkillConstellationCanvasProps> =
       nextIndex = 0;
     } else if (e.key === 'End') {
       nextIndex = total - 1;
-    } else if (e.key === 'Escape' && isFiltered) {
+    } else if (e.key === 'Escape') {
       e.preventDefault();
-      onResetFilter();
+      if (isFiltered) {
+        onResetFilter();
+      } else {
+        onSelectSkill(null);
+      }
       return;
     }
 
@@ -201,115 +225,116 @@ export const SkillConstellationCanvas: React.FC<SkillConstellationCanvasProps> =
     }
   };
 
-  // Mobile overview mode: shows 7 spacious tappable category constellation hubs when "Semua" is active
   const showMobileHubOverview = isCompactMobile && !isFiltered;
 
   return (
     <div
       ref={containerRef}
       data-testid="constellation-canvas"
-      className={`theme-transition relative w-full overflow-hidden rounded-lg border ${
+      className={`theme-transition relative w-full overflow-hidden rounded-xl border ${
         isDark
-          ? 'border-[var(--border-subtle)] bg-[#090f22]/78 shadow-[var(--shadow-subtle)]'
-          : 'border-[var(--border-strong)]/70 bg-[var(--bg-surface)]/86 shadow-[var(--shadow-subtle)]'
+          ? 'border-[var(--border-subtle)]/70 bg-[#080e20]/62'
+          : 'border-[var(--border-strong)]/60 bg-[var(--bg-surface)]/80'
       }`}
     >
-      {/* Subtle Cosmic Nebula & Equatorial Grid Atmosphere */}
+      {/* Atmospheric Cosmic Nebula Bloom */}
       <div
         aria-hidden="true"
         className="pointer-events-none absolute inset-0"
         style={{
           background: isDark
-            ? 'radial-gradient(circle at 22% 26%, rgba(245, 193, 92, 0.11) 0%, transparent 46%), radial-gradient(circle at 56% 52%, rgba(167, 148, 255, 0.11) 0%, transparent 48%), radial-gradient(circle at 82% 76%, rgba(120, 152, 255, 0.1) 0%, transparent 44%)'
-            : 'radial-gradient(circle at 22% 26%, rgba(201, 151, 75, 0.12) 0%, transparent 48%), radial-gradient(circle at 56% 52%, rgba(90, 66, 196, 0.08) 0%, transparent 48%), radial-gradient(circle at 82% 76%, rgba(44, 78, 196, 0.08) 0%, transparent 44%)',
+            ? 'radial-gradient(circle at 50% 46%, rgba(245, 193, 92, 0.14) 0%, rgba(167, 148, 255, 0.08) 34%, rgba(120, 152, 255, 0.06) 58%, transparent 78%)'
+            : 'radial-gradient(circle at 50% 46%, rgba(214, 162, 74, 0.14) 0%, rgba(90, 66, 196, 0.06) 38%, rgba(44, 78, 196, 0.05) 60%, transparent 80%)',
         }}
       />
 
-      {/* Top Observatory Telemetry Strip */}
-      <div className="relative z-20 flex items-center justify-between gap-3 border-b border-[var(--border-subtle)]/80 px-4 py-2.5 sm:px-5">
-        <div className="flex min-w-0 items-center gap-2">
-          <Sparkles aria-hidden="true" className="h-3.5 w-3.5 shrink-0 text-[var(--solar-gold)]" />
-          <span className="font-mono-tech truncate text-[10px] tracking-[0.18em] text-[var(--text-secondary)] uppercase sm:tracking-[0.2em]">
-            {isFiltered && visibleCategories[0]
-              ? `KLASTER ${visibleCategories[0].index} · ${isCompactMobile ? visibleCategories[0].shortTitle : visibleCategories[0].title}`
-              : showMobileHubOverview
-                ? 'PETA KONSTELASI · PILIH KLASTER'
-                : 'PETA KONSTELASI · 07 KLASTER TEKNOLOGI'}
-          </span>
-        </div>
-
-        <div className="flex shrink-0 items-center gap-2">
-          {isFiltered ? (
-            <button
-              type="button"
-              onClick={onResetFilter}
-              data-testid="canvas-reset-filter"
-              className="font-mono-tech inline-flex cursor-pointer items-center gap-1.5 rounded-full border border-[var(--border-strong)] px-2.5 py-1 text-[9.5px] tracking-[0.16em] text-[var(--text-secondary)] uppercase transition-colors hover:border-[var(--solar-gold)] hover:text-[var(--solar-gold)] focus:outline-none focus-visible:ring-2 focus-visible:ring-[var(--solar-gold)]"
-            >
-              <RotateCcw aria-hidden="true" className="h-3 w-3" />
-              <span>SEMUA</span>
-            </button>
-          ) : (
-            <span className="font-mono-tech hidden text-[9.5px] tracking-[0.18em] text-[var(--text-muted)] uppercase sm:inline">
-              KLIK TITIK BINTANG UNTUK DETAIL
+      {/* Focused Category Header Bar (shown cleanly when zoomed into 1 category) */}
+      {isFiltered && visibleCategories[0] && (
+        <div className="relative z-20 flex items-center justify-between gap-3 border-b border-[var(--border-subtle)]/70 px-4 py-2.5 sm:px-5">
+          <div className="flex min-w-0 items-center gap-2">
+            <span
+              aria-hidden="true"
+              className="h-2 w-2 shrink-0 rounded-full"
+              style={{ backgroundColor: ACCENT_PALETTES[visibleCategories[0].accent].core }}
+            />
+            <span className="font-mono-tech truncate text-[10px] tracking-[0.18em] text-[var(--text-secondary)] uppercase">
+              KLASTER {visibleCategories[0].index} ·{' '}
+              {isCompactMobile ? visibleCategories[0].shortTitle : visibleCategories[0].title}
             </span>
-          )}
+          </div>
+          <button
+            type="button"
+            onClick={onResetFilter}
+            data-testid="canvas-reset-filter"
+            className="font-mono-tech inline-flex shrink-0 cursor-pointer items-center gap-1.5 rounded-full border border-[var(--border-strong)] px-2.5 py-1 text-[9.5px] tracking-[0.16em] text-[var(--text-secondary)] uppercase transition-colors hover:border-[var(--solar-gold)] hover:text-[var(--solar-gold)] focus:outline-none focus-visible:ring-2 focus-visible:ring-[var(--solar-gold)]"
+          >
+            <RotateCcw aria-hidden="true" className="h-3 w-3" />
+            <span>SEMUA</span>
+          </button>
         </div>
-      </div>
+      )}
 
       {/* Main Interactive Star Map Surface */}
       <div
         className={`relative w-full select-none ${
           showMobileHubOverview
-            ? 'h-[268px]'
+            ? 'h-[300px]'
             : isCompactMobile
-              ? 'h-[258px]'
-              : 'h-[430px] xl:h-[455px]'
+              ? 'h-[265px]'
+              : 'h-[490px] xl:h-[520px]'
         }`}
       >
-        {/* SVG Astronomical Coordinate Rings, Ambient Stars & Constellation Lines */}
+        {/* SVG Orbital Rings, Ambient Dust & Constellation Lines */}
         <svg
           aria-hidden="true"
           viewBox="0 0 100 100"
           preserveAspectRatio="none"
           className="pointer-events-none absolute inset-0 h-full w-full"
         >
-          {/* Delicate Celestial Coordinate Arcs */}
+          {/* Concentric Elliptical Orbital Guides around the Solar Core */}
           <ellipse
             cx="50"
-            cy="50"
-            rx="42"
-            ry="38"
+            cy="46"
+            rx="16"
+            ry="13"
             fill="none"
-            stroke="var(--border-subtle)"
+            stroke="var(--orbit-track-warm)"
             strokeWidth="0.18"
-            strokeDasharray="1.2 1.8"
+            opacity="0.7"
           />
           <ellipse
             cx="50"
-            cy="50"
-            rx="24"
-            ry="22"
+            cy="46"
+            rx="32"
+            ry="26"
             fill="none"
-            stroke="var(--border-subtle)"
+            stroke="var(--orbit-track-soft)"
+            strokeWidth="0.18"
+            strokeDasharray="1.1 1.6"
+          />
+          <ellipse
+            cx="50"
+            cy="46"
+            rx="46"
+            ry="40"
+            fill="none"
+            stroke="var(--orbit-track-soft)"
             strokeWidth="0.16"
           />
-          <line x1="50" y1="4" x2="50" y2="96" stroke="var(--grid-line)" strokeWidth="0.16" />
-          <line x1="4" y1="50" x2="96" y2="50" stroke="var(--grid-line)" strokeWidth="0.16" />
 
-          {/* Faint Ambient Starfield Dust */}
+          {/* Ambient Starfield Dust */}
           {AMBIENT_STARS.map((star, idx) => (
             <circle
               key={idx}
               cx={star.x}
               cy={star.y}
-              r={star.r * 0.28}
+              r={star.r * 0.25}
               fill={isDark ? '#e8e6df' : '#6c5a3e'}
-              opacity={isDark ? star.o : star.o * 0.65}
+              opacity={isDark ? star.o : star.o * 0.6}
             />
           ))}
 
-          {/* Mode A: Mobile 7-Hub Overview Filaments */}
+          {/* Mobile 7-Hub Overview Ring Filaments */}
           {showMobileHubOverview &&
             MOBILE_HUB_LINKS.map(([aIdx, bIdx], idx) => {
               const catA = SKILLS_DATA[aIdx];
@@ -329,7 +354,7 @@ export const SkillConstellationCanvas: React.FC<SkillConstellationCanvasProps> =
               );
             })}
 
-          {/* Mode B: Inter-Constellation Delicate Bridges on Full Multi-Cluster Map */}
+          {/* Subtle Inter-Constellation Bridges on Full 7-Cluster Sky Map */}
           {!showMobileHubOverview &&
             !isFiltered &&
             CONSTELLATION_BRIDGES.map((bridge, idx) => {
@@ -343,14 +368,14 @@ export const SkillConstellationCanvas: React.FC<SkillConstellationCanvasProps> =
                   y1={from.skill.skyPos.y}
                   x2={to.skill.skyPos.x}
                   y2={to.skill.skyPos.y}
-                  stroke={isDark ? 'rgba(158, 182, 224, 0.12)' : 'rgba(138, 106, 66, 0.18)'}
+                  stroke={isDark ? 'rgba(158, 182, 224, 0.13)' : 'rgba(138, 106, 66, 0.18)'}
                   strokeWidth="0.18"
                   strokeDasharray="0.9 1.6"
                 />
               );
             })}
 
-          {/* Mode B: Active & Idle Intra-Constellation Lines */}
+          {/* Intra-Constellation Lines */}
           {!showMobileHubOverview &&
             visibleCategories.map((category) => {
               const palette = ACCENT_PALETTES[category.accent];
@@ -377,13 +402,59 @@ export const SkillConstellationCanvas: React.FC<SkillConstellationCanvasProps> =
                     x2={posB.x}
                     y2={posB.y}
                     stroke={strokeColor}
-                    strokeWidth={isClusterActive ? '0.36' : '0.24'}
+                    strokeWidth={isClusterActive ? '0.38' : '0.26'}
                     className="transition-all duration-300"
                   />
                 );
               });
             })}
         </svg>
+
+        {/* Central Luminous Solar Emblem (visible in Full 7-Constellation View & Mobile Overview) */}
+        {!isFiltered && (
+          <div
+            aria-hidden="true"
+            className="pointer-events-none absolute left-1/2 top-[46%] z-[5] -translate-x-1/2 -translate-y-1/2"
+          >
+            <div
+              className="animate-solar-pulse absolute -inset-4 rounded-full"
+              style={{
+                background: isDark
+                  ? 'radial-gradient(circle, rgba(248, 206, 116, 0.42) 0%, rgba(245, 193, 92, 0.14) 55%, transparent 74%)'
+                  : 'radial-gradient(circle, rgba(242, 186, 78, 0.38) 0%, rgba(201, 151, 75, 0.12) 55%, transparent 74%)',
+              }}
+            />
+            <div
+              className={`relative overflow-hidden rounded-full ${
+                isCompactMobile ? 'h-12 w-12' : 'h-[76px] w-[76px] xl:h-[84px] xl:w-[84px]'
+              }`}
+              style={{
+                background:
+                  'radial-gradient(circle at 38% 36%, #fffdf2 0%, #ffe399 42%, #f4b64c 78%, #c77b24 100%)',
+                boxShadow: isDark
+                  ? '0 0 36px rgba(245, 193, 92, 0.52), 0 0 76px rgba(245, 193, 92, 0.22)'
+                  : '0 0 28px rgba(226, 168, 66, 0.42), 0 0 54px rgba(201, 151, 75, 0.18)',
+              }}
+            >
+              {!sunImgError && (
+                <img
+                  src={resolveAssetUrl('/assets/sun.jpg')}
+                  alt=""
+                  onError={() => setSunImgError(true)}
+                  className="animate-solar-surface h-full w-full object-cover opacity-85 brightness-115 contrast-95"
+                />
+              )}
+              <span
+                aria-hidden="true"
+                className="pointer-events-none absolute inset-0 rounded-full"
+                style={{
+                  background:
+                    'radial-gradient(circle at 38% 36%, rgba(255, 254, 240, 0.58) 0%, rgba(255, 224, 140, 0.22) 52%, rgba(245, 178, 66, 0.18) 100%)',
+                }}
+              />
+            </div>
+          </div>
+        )}
 
         {/* Interactive Nodes Layer */}
         <AnimatePresence mode="wait">
@@ -414,7 +485,7 @@ export const SkillConstellationCanvas: React.FC<SkillConstellationCanvasProps> =
                   >
                     <span
                       aria-hidden="true"
-                      className="relative flex h-4 w-4 items-center justify-center rounded-full transition-transform duration-200 group-hover:scale-125"
+                      className="relative flex h-3.5 w-3.5 items-center justify-center rounded-full transition-transform duration-200 group-hover:scale-125"
                       style={{
                         backgroundColor: palette.core,
                         boxShadow: `0 0 ${isSelectedCluster ? 18 : 12}px ${isDark ? palette.haloDark : palette.haloLight}`,
@@ -426,14 +497,17 @@ export const SkillConstellationCanvas: React.FC<SkillConstellationCanvasProps> =
                       />
                     </span>
                     <span
-                      className={`mt-1.5 whitespace-nowrap rounded px-1.5 py-0.5 text-[10px] font-medium leading-none tracking-[0.02em] ${
+                      className={`mt-1.5 whitespace-nowrap rounded-full border px-2 py-0.5 text-[9.5px] font-medium leading-none ${
                         isDark
-                          ? 'bg-[#090f22]/85 text-[var(--text-primary)]'
-                          : 'bg-[var(--bg-surface)]/90 text-[var(--text-primary)]'
+                          ? 'bg-[#090f22]/90 text-[var(--text-primary)]'
+                          : 'bg-[var(--bg-surface)]/92 text-[var(--text-primary)]'
                       }`}
+                      style={{
+                        borderColor: isDark ? palette.pillBorderDark : palette.pillBorderLight,
+                      }}
                     >
                       {category.shortTitle}{' '}
-                      <span className={`font-mono-tech text-[9px] ${palette.badgeText}`}>
+                      <span className={`font-mono-tech text-[8.5px] ${palette.badgeText}`}>
                         ({category.items.length})
                       </span>
                     </span>
@@ -444,38 +518,37 @@ export const SkillConstellationCanvas: React.FC<SkillConstellationCanvasProps> =
           ) : (
             <motion.div
               key={isFiltered ? `cluster-${activeCategory}` : 'all-constellations'}
-              initial={{ opacity: 0, scale: 0.98 }}
+              initial={{ opacity: 0, scale: 0.985 }}
               animate={{ opacity: 1, scale: 1 }}
-              exit={{ opacity: 0, scale: 0.98 }}
+              exit={{ opacity: 0, scale: 0.985 }}
               transition={{ duration: 0.25, ease: [0.22, 1, 0.36, 1] }}
               className="absolute inset-0 z-10"
             >
-              {/* Subtle Cluster Index Labels on Full Desktop/Tablet Sky Map */}
+              {/* Reference-Inspired Pill Headers above Each of the 7 Constellations */}
               {!isFiltered &&
                 visibleCategories.map((category) => {
-                  const avgX =
-                    category.items.reduce((sum, item) => sum + item.skyPos.x, 0) /
-                    category.items.length;
-                  const minY = Math.min(...category.items.map((item) => item.skyPos.y));
-                  const labelY = Math.max(5.5, minY - 6.8);
-                  const isHighlighted = highlightedCategoryId === category.id;
+                  const pillPos = CLUSTER_PILL_POS[category.id];
                   const palette = ACCENT_PALETTES[category.accent];
+                  const isHighlighted = highlightedCategoryId === category.id;
 
                   return (
                     <button
-                      key={`cluster-label-${category.id}`}
+                      key={`cluster-pill-${category.id}`}
                       type="button"
                       onClick={() => onSelectCategory(category.id)}
                       onMouseEnter={() => setHoveredCatId(category.id)}
                       onMouseLeave={() => setHoveredCatId(null)}
-                      style={{ left: `${avgX}%`, top: `${labelY}%` }}
-                      className={`font-mono-tech absolute -translate-x-1/2 -translate-y-1/2 cursor-pointer whitespace-nowrap rounded px-1.5 py-0.5 text-[8.5px] tracking-[0.18em] uppercase transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-[var(--solar-gold)] lg:text-[9px] ${
-                        isHighlighted
-                          ? `${palette.badgeText} opacity-100`
-                          : 'text-[var(--text-muted)] opacity-75 hover:text-[var(--text-primary)]'
-                      }`}
+                      style={{
+                        left: `${pillPos.x}%`,
+                        top: `${pillPos.y}%`,
+                        borderColor: isDark ? palette.pillBorderDark : palette.pillBorderLight,
+                        color: isDark ? palette.pillTextDark : palette.pillTextLight,
+                      }}
+                      className={`absolute -translate-x-1/2 -translate-y-1/2 cursor-pointer whitespace-nowrap rounded-full border px-2.5 py-0.5 text-[10px] font-medium tracking-[0.02em] transition-all focus:outline-none focus-visible:ring-2 focus-visible:ring-[var(--solar-gold)] lg:text-[10.5px] ${
+                        isDark ? 'bg-[#0b132b]/84' : 'bg-[var(--bg-surface)]/92'
+                      } ${isHighlighted ? 'scale-[1.04] opacity-100' : 'opacity-90 hover:opacity-100'}`}
                     >
-                      {category.index} · {category.shortTitle}
+                      {category.title}
                     </button>
                   );
                 })}
@@ -485,21 +558,18 @@ export const SkillConstellationCanvas: React.FC<SkillConstellationCanvasProps> =
                 const pos = isFiltered ? skill.focusPos : skill.skyPos;
                 const isSelected = selectedEntry?.skill.id === skill.id;
                 const isHovered = hoveredSkillId === skill.id;
-                const isClusterActive = isFiltered || highlightedCategoryId === category.id;
+                const isClusterActive =
+                  isFiltered || !highlightedCategoryId || highlightedCategoryId === category.id;
                 const palette = ACCENT_PALETTES[category.accent];
 
                 const dotPx =
                   skill.starSize === 'lg'
                     ? isSelected
-                      ? 14
-                      : 11
-                    : skill.starSize === 'md'
-                      ? isSelected
-                        ? 13
-                        : 9.5
-                      : isSelected
-                        ? 12
-                        : 8.5;
+                      ? 13
+                      : 10
+                    : isSelected
+                      ? 12
+                      : 8.5;
 
                 const labelText = skill.shortLabel ?? skill.name;
 
@@ -511,19 +581,18 @@ export const SkillConstellationCanvas: React.FC<SkillConstellationCanvasProps> =
                     data-constellation-category={category.id}
                     aria-pressed={isSelected}
                     aria-label={`${skill.name} — Kategori ${category.title}`}
-                    onClick={() => onSelectSkill(skill.id)}
+                    onClick={() => onSelectSkill(isSelected ? null : skill.id)}
                     onMouseEnter={() => setHoveredSkillId(skill.id)}
                     onMouseLeave={() => setHoveredSkillId(null)}
                     onKeyDown={(e) => handleStarKeyDown(e, flatIndex)}
                     style={{ left: `${pos.x}%`, top: `${pos.y}%` }}
                     className="group absolute flex min-h-[44px] min-w-[44px] -translate-x-1/2 -translate-y-1/2 cursor-pointer flex-col items-center justify-center rounded-md px-1 focus:outline-none focus-visible:ring-2 focus-visible:ring-[var(--solar-gold)]"
                   >
-                    {/* Luminous Star Core + Active Halo */}
                     <span className="relative flex items-center justify-center">
                       {isSelected && (
                         <span
                           aria-hidden="true"
-                          className="absolute -inset-2.5 rounded-full border opacity-85"
+                          className="absolute -inset-2.5 rounded-full border opacity-90"
                           style={{
                             borderColor: palette.core,
                             boxShadow: `0 0 18px ${isDark ? palette.haloDark : palette.haloLight}`,
@@ -543,25 +612,24 @@ export const SkillConstellationCanvas: React.FC<SkillConstellationCanvasProps> =
                             isSelected || isHovered
                               ? `0 0 18px ${isDark ? palette.haloDark : palette.haloLight}, 0 0 6px ${palette.core}`
                               : `0 0 10px ${isDark ? palette.haloDark : palette.haloLight}`,
-                          opacity: isClusterActive || isSelected ? 1 : 0.72,
+                          opacity: isClusterActive || isSelected ? 1 : 0.62,
                         }}
                       />
                     </span>
 
-                    {/* Crisp Legible Star Label (never truncated with ellipsis) */}
                     <span
-                      className={`mt-1.5 whitespace-nowrap rounded px-1.5 py-0.5 text-[10.5px] leading-tight transition-colors sm:text-[11px] ${
+                      className={`mt-1 whitespace-nowrap rounded px-1.5 py-0.5 text-[10.5px] leading-tight transition-colors sm:text-[11px] ${
                         isSelected
                           ? isDark
                             ? 'bg-[#0b132b]/95 font-semibold text-[var(--solar-bright)]'
                             : 'bg-[var(--bg-surface)]/95 font-semibold text-[var(--solar-gold)]'
                           : isHovered || isClusterActive
                             ? isDark
-                              ? 'bg-[#0b132b]/82 font-medium text-[var(--text-primary)]'
-                              : 'bg-[var(--bg-surface)]/88 font-medium text-[var(--text-primary)]'
+                              ? 'bg-[#0b132b]/78 font-medium text-[var(--text-primary)]'
+                              : 'bg-[var(--bg-surface)]/86 font-medium text-[var(--text-primary)]'
                             : isDark
-                              ? 'bg-[#0b132b]/65 text-[var(--text-secondary)]'
-                              : 'bg-[var(--bg-surface)]/75 text-[var(--text-secondary)]'
+                              ? 'bg-[#0b132b]/58 text-[var(--text-secondary)]'
+                              : 'bg-[var(--bg-surface)]/70 text-[var(--text-secondary)]'
                       }`}
                     >
                       {labelText}
@@ -574,26 +642,77 @@ export const SkillConstellationCanvas: React.FC<SkillConstellationCanvasProps> =
         </AnimatePresence>
       </div>
 
-      {/* Bottom Legend Strip */}
-      <div className="relative z-20 flex flex-wrap items-center justify-between gap-2 border-t border-[var(--border-subtle)]/80 px-4 py-2 text-[10px] sm:px-5">
-        <div className="flex flex-wrap items-center gap-3.5">
-          <span className="inline-flex items-center gap-1.5 font-mono-tech text-[9.5px] tracking-[0.14em] text-[var(--text-muted)] uppercase">
-            <span className="h-2 w-2 rounded-full bg-[var(--solar-gold)]" aria-hidden="true" />
-            Pemrograman · Desain · Sistem
-          </span>
-          <span className="inline-flex items-center gap-1.5 font-mono-tech text-[9.5px] tracking-[0.14em] text-[var(--text-muted)] uppercase">
-            <span className="h-2 w-2 rounded-full bg-[var(--accent)]" aria-hidden="true" />
-            Web · Tools
-          </span>
-          <span className="inline-flex items-center gap-1.5 font-mono-tech text-[9.5px] tracking-[0.14em] text-[var(--text-muted)] uppercase">
-            <span className="h-2 w-2 rounded-full bg-[var(--accent-violet)]" aria-hidden="true" />
-            Basis Data · AI &amp; Kolaborasi
-          </span>
-        </div>
+      {/* Simple Inline Selected-Node Caption Strip (lightweight highlight — NO side detail panel) */}
+      <div className="relative z-20 min-h-[42px] border-t border-[var(--border-subtle)]/70 px-4 py-2 sm:px-5">
+        <AnimatePresence mode="wait">
+          {selectedEntry ? (
+            <motion.div
+              key={selectedEntry.skill.id}
+              data-testid="skill-inline-caption"
+              initial={{ opacity: 0, y: 4 }}
+              animate={{ opacity: 1, y: 0 }}
+              exit={{ opacity: 0, y: -3 }}
+              transition={{ duration: 0.18 }}
+              className="flex items-start justify-between gap-3 sm:items-center"
+            >
+              <div className="flex min-w-0 flex-wrap items-baseline gap-x-2.5 gap-y-0.5">
+                <span className="inline-flex items-center gap-2">
+                  <span
+                    aria-hidden="true"
+                    className="h-2 w-2 shrink-0 rounded-full"
+                    style={{
+                      backgroundColor: ACCENT_PALETTES[selectedEntry.category.accent].core,
+                    }}
+                  />
+                  <span
+                    data-testid="skill-inline-title"
+                    className="font-display text-xs font-semibold text-[var(--text-primary)] sm:text-[13px]"
+                  >
+                    {selectedEntry.skill.name}
+                  </span>
+                </span>
+                <span
+                  className={`font-mono-tech text-[9.5px] tracking-[0.16em] uppercase ${ACCENT_PALETTES[selectedEntry.category.accent].badgeText}`}
+                >
+                  {selectedEntry.category.title}
+                </span>
+                <span
+                  data-testid="skill-inline-description"
+                  className="text-xs leading-relaxed text-[var(--text-secondary)]"
+                >
+                  — {selectedEntry.skill.description}
+                </span>
+              </div>
 
-        <span className="font-mono-tech hidden text-[9.5px] tracking-[0.16em] text-[var(--text-muted)] uppercase md:inline">
-          GUNAKAN PANAH [← →] UNTUK BERPINDAH TITIK
-        </span>
+              <button
+                type="button"
+                onClick={() => onSelectSkill(null)}
+                aria-label="Tutup sorotan titik"
+                title="Tutup sorotan"
+                className="flex h-6 w-6 shrink-0 cursor-pointer items-center justify-center rounded-full border border-[var(--border-subtle)] text-[var(--text-muted)] transition-colors hover:border-[var(--solar-gold)] hover:text-[var(--solar-gold)] focus:outline-none focus-visible:ring-2 focus-visible:ring-[var(--solar-gold)]"
+              >
+                <X aria-hidden="true" className="h-3 w-3" />
+              </button>
+            </motion.div>
+          ) : (
+            <motion.div
+              key="idle-hint"
+              initial={{ opacity: 0 }}
+              animate={{ opacity: 1 }}
+              exit={{ opacity: 0 }}
+              className="flex flex-wrap items-center justify-between gap-2 py-0.5"
+            >
+              <span className="font-mono-tech text-[9.5px] tracking-[0.18em] text-[var(--text-muted)] uppercase">
+                {showMobileHubOverview
+                  ? 'SENTUH SALAH SATU KLASTER UNTUK MELIHAT KONSTELASI'
+                  : 'KLIK TITIK KONSTELASI UNTUK MENYOROT INFORMASI RINGKAS'}
+              </span>
+              <span className="font-mono-tech hidden text-[9.5px] tracking-[0.16em] text-[var(--text-muted)] uppercase md:inline">
+                PANAH [← →] UNTUK MENJELAJAHI TITIK
+              </span>
+            </motion.div>
+          )}
+        </AnimatePresence>
       </div>
     </div>
   );
