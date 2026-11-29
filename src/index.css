@@ -105,8 +105,9 @@
     color: var(--text-primary);
     min-height: 100dvh;
     overflow-x: hidden;
-    transition: background-color 420ms cubic-bezier(0.22, 1, 0.36, 1),
-      color 420ms cubic-bezier(0.22, 1, 0.36, 1);
+    transition:
+      background-color 160ms ease-out,
+      color 160ms ease-out;
   }
 
   ::selection {
@@ -115,15 +116,19 @@
   }
 }
 
-/* Smooth theme transition utility applied across structural shells */
+/* Unified lightweight theme transition (excludes box-shadow to avoid per-frame shadow bitmap repaints) */
 .theme-transition {
   transition:
-    background-color 420ms cubic-bezier(0.22, 1, 0.36, 1),
-    color 380ms cubic-bezier(0.22, 1, 0.36, 1),
-    border-color 380ms cubic-bezier(0.22, 1, 0.36, 1),
-    fill 380ms cubic-bezier(0.22, 1, 0.36, 1),
-    stroke 380ms cubic-bezier(0.22, 1, 0.36, 1),
-    box-shadow 420ms cubic-bezier(0.22, 1, 0.36, 1);
+    background-color 160ms ease-out,
+    color 160ms ease-out,
+    border-color 160ms ease-out,
+    fill 160ms ease-out,
+    stroke 160ms ease-out;
+}
+
+/* Synchronized atmosphere photo opacity transition (matches 160ms desktop; instant atomic swap on mobile) */
+.theme-bg-transition {
+  transition: opacity 160ms ease-out;
 }
 
 .font-display {
@@ -143,6 +148,28 @@
   background-color: var(--bg-glass);
   backdrop-filter: blur(12px);
   -webkit-backdrop-filter: blur(12px);
+}
+
+/* Mobile & touch optimization: atomic single-frame theme swap (zero staggered flicker)
+   and balanced glassmorphism blur radius to prevent GPU compositing stalls */
+@media (max-width: 767px), (hover: none) {
+  body,
+  .theme-transition,
+  .theme-bg-transition {
+    transition: none !important;
+  }
+
+  .cosmic-glass {
+    backdrop-filter: blur(8px);
+    -webkit-backdrop-filter: blur(8px);
+  }
+
+  .backdrop-blur-xl,
+  .backdrop-blur-2xl {
+    --tw-backdrop-blur: blur(10px);
+    backdrop-filter: blur(10px);
+    -webkit-backdrop-filter: blur(10px);
+  }
 }
 
 /* Editorial hairline dividers */
@@ -383,6 +410,12 @@
 @media (prefers-reduced-motion: reduce) {
   html {
     scroll-behavior: auto;
+  }
+
+  body,
+  .theme-transition,
+  .theme-bg-transition {
+    transition: none !important;
   }
 
   .animate-solar-pulse,

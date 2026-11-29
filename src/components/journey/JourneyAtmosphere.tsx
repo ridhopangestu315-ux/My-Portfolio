@@ -38,7 +38,7 @@ export const JourneyAtmosphere: React.FC = () => {
           decoding="async"
           onError={() => setImgFailed(true)}
           data-testid="journey-nasa-bg"
-          className={`absolute inset-0 h-full w-full object-cover transition-opacity duration-700 ${
+          className={`theme-bg-transition absolute inset-0 h-full w-full object-cover ${
             isDark
               ? 'opacity-[0.46] brightness-[0.64] contrast-[1.12] saturate-[0.92]'
               : 'opacity-[0.26] brightness-[1.04] contrast-[1.04] saturate-[0.8]'

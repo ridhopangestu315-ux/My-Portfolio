@@ -41,7 +41,7 @@ export const ContactAtmosphere: React.FC = () => {
           decoding="async"
           onError={() => setImgFailed(true)}
           data-testid="contact-nasa-bg"
-          className={`absolute inset-0 h-full w-full object-cover transition-opacity duration-700 ${
+          className={`theme-bg-transition absolute inset-0 h-full w-full object-cover ${
             isDark
               ? 'opacity-[0.86] brightness-[0.94] contrast-[1.08]'
               : 'opacity-[0.42] brightness-[1.06] contrast-[1.08] saturate-[0.88]'

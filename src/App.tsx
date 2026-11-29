@@ -102,8 +102,10 @@ const PortfolioShell: React.FC = () => {
 
   return (
     <div className="theme-transition relative min-h-[100dvh] w-full bg-[var(--bg-primary)] text-[var(--text-primary)]">
-      {/* Persistent Deep-Space / Celestial Observatory Backdrop */}
-      <CosmicBackdrop isHome={activeSection === 'home'} />
+      {/* Persistent Deep-Space Backdrop ONLY for Home & 404 (the 5 interior stations render their own full-bleed NASA atmospheres) */}
+      {(activeSection === 'home' || activeSection === null) && (
+        <CosmicBackdrop isHome={activeSection === 'home'} />
+      )}
 
       {/* Minimal Header HUD (ORBIT identity, coordinates, dial shortcut, theme switcher) */}
       <StudioChrome

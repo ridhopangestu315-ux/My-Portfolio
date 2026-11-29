@@ -123,7 +123,7 @@ export const SkillsAtmosphere: React.FC = () => {
               decoding="async"
               onError={() => setImgFailed(true)}
               data-testid="skills-nasa-bg"
-              className={`relative h-full w-full object-contain transition-opacity duration-700 ${
+              className={`theme-bg-transition relative h-full w-full object-contain ${
                 isDark
                   ? 'opacity-[0.82] brightness-[0.94] contrast-[1.08]'
                   : 'opacity-[0.34] brightness-[1.06] contrast-[1.04] sepia-[0.14]'

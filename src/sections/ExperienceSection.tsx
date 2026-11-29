@@ -307,7 +307,7 @@ export const ExperienceSection: React.FC = () => {
                               : toneStyle.borderGlowLight
                             : undefined,
                         }}
-                        className={`cosmic-glass theme-transition group block w-full cursor-pointer rounded-2xl border p-5 text-left shadow-[var(--shadow-subtle)] transition-all focus:outline-none focus-visible:ring-2 focus-visible:ring-[var(--solar-gold)] sm:p-6 ${
+                        className={`cosmic-glass theme-transition group block w-full cursor-pointer rounded-2xl border p-5 text-left shadow-[var(--shadow-subtle)] focus:outline-none focus-visible:ring-2 focus-visible:ring-[var(--solar-gold)] sm:p-6 ${
                           isUpcoming ? 'border-dashed' : ''
                         } ${
                           isSelected

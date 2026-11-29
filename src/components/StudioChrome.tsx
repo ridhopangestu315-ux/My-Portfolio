@@ -106,7 +106,7 @@ export const StudioChrome: React.FC<StudioChromeProps> = ({
           aria-label={isDark ? 'Beralih ke Mode Terang' : 'Beralih ke Mode Gelap'}
           title={isDark ? 'Mode Gelap — Klik untuk Mode Terang' : 'Mode Terang — Klik untuk Mode Gelap'}
           data-testid="theme-toggle"
-          className="cosmic-glass theme-transition pointer-events-auto relative flex h-9 w-9 cursor-pointer items-center justify-center rounded-full border border-[var(--border-strong)] p-0 text-[var(--text-primary)] transition-colors hover:border-[var(--solar-gold)] focus:outline-none focus-visible:ring-2 focus-visible:ring-[var(--solar-gold)] lg:h-9 lg:w-auto lg:gap-2 lg:p-1 lg:pr-3"
+          className="cosmic-glass theme-transition pointer-events-auto relative flex h-9 w-9 shrink-0 touch-manipulation cursor-pointer select-none items-center justify-center rounded-full border border-[var(--border-strong)] p-0 text-[var(--text-primary)] transition-colors hover:border-[var(--solar-gold)] focus:outline-none focus-visible:ring-2 focus-visible:ring-[var(--solar-gold)] lg:h-9 lg:w-auto lg:gap-2 lg:p-1 lg:pr-3"
         >
           {/* Compact circular icon-only indicator on mobile & tablet (< lg) matching Responsive Reference */}
           <span className="flex items-center justify-center text-[var(--solar-gold)] lg:hidden">
@@ -134,7 +134,7 @@ export const StudioChrome: React.FC<StudioChromeProps> = ({
               )}
             </span>
           </span>
-          <span className="font-mono-tech hidden whitespace-nowrap text-[10px] tracking-[0.16em] text-[var(--text-secondary)] uppercase lg:inline">
+          <span className="font-mono-tech hidden min-w-[88px] whitespace-nowrap text-left text-[10px] tracking-[0.16em] text-[var(--text-secondary)] uppercase lg:inline-block">
             {isDark ? 'MODE GELAP' : 'MODE TERANG'}
           </span>
         </button>

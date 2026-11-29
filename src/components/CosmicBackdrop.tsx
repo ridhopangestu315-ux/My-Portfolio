@@ -82,7 +82,7 @@ export const CosmicBackdrop: React.FC<CosmicBackdropProps> = ({ isHome }) => {
           loading="lazy"
           decoding="async"
           onError={() => setNebulaError(true)}
-          className={`absolute inset-0 h-full w-full object-cover transition-opacity duration-700 ${
+          className={`theme-bg-transition absolute inset-0 h-full w-full object-cover ${
             isDark
               ? isHome
                 ? 'opacity-[0.17] mix-blend-screen'
@@ -104,22 +104,22 @@ export const CosmicBackdrop: React.FC<CosmicBackdropProps> = ({ isHome }) => {
       {isDark ? (
         <>
           <div
-            className="absolute -left-32 top-1/4 h-[420px] w-[420px] rounded-full opacity-22 blur-[120px]"
+            className="absolute -left-32 top-1/4 h-[340px] w-[340px] rounded-full opacity-22 blur-[64px] md:h-[420px] md:w-[420px] md:blur-[120px]"
             style={{ background: 'radial-gradient(circle, #547BFF 0%, transparent 70%)' }}
           />
           <div
-            className="absolute -right-24 top-1/3 h-[380px] w-[380px] rounded-full opacity-20 blur-[120px]"
+            className="absolute -right-24 top-1/3 h-[300px] w-[300px] rounded-full opacity-20 blur-[64px] md:h-[380px] md:w-[380px] md:blur-[120px]"
             style={{ background: 'radial-gradient(circle, #8B72FF 0%, transparent 70%)' }}
           />
         </>
       ) : (
         <>
           <div
-            className="absolute -right-24 top-1/4 h-[400px] w-[400px] rounded-full opacity-35 blur-[110px]"
+            className="absolute -right-24 top-1/4 h-[320px] w-[320px] rounded-full opacity-35 blur-[64px] md:h-[400px] md:w-[400px] md:blur-[110px]"
             style={{ background: 'radial-gradient(circle, #E6C78E 0%, transparent 72%)' }}
           />
           <div
-            className="absolute -left-24 bottom-1/4 h-[360px] w-[360px] rounded-full opacity-30 blur-[110px]"
+            className="absolute -left-24 bottom-1/4 h-[300px] w-[300px] rounded-full opacity-30 blur-[64px] md:h-[360px] md:w-[360px] md:blur-[110px]"
             style={{ background: 'radial-gradient(circle, #DFC8A2 0%, transparent 72%)' }}
           />
         </>

@@ -8,8 +8,7 @@
       name="description"
       content="ORBIT — A personal portfolio built around Solar Navigation: deep-space editorial craft, rotatable radial orbital navigation, and dual dark/light observatory themes."
     />
-    <meta name="theme-color" content="#0b1020" media="(prefers-color-scheme: dark)" />
-    <meta name="theme-color" content="#f7f3e9" media="(prefers-color-scheme: light)" />
+    <meta id="orbit-theme-color" name="theme-color" content="#0b1020" />
     <meta property="og:type" content="website" />
     <meta property="og:site_name" content="ORBIT" />
     <meta property="og:title" content="ORBIT — Solar Navigation Portfolio" />
@@ -50,8 +49,11 @@
       (function () {
         try {
           var saved = localStorage.getItem('orbit-portfolio-theme');
-          if (saved === 'light' || saved === 'dark') {
-            document.documentElement.setAttribute('data-theme', saved);
+          var mode = saved === 'light' || saved === 'dark' ? saved : 'dark';
+          document.documentElement.setAttribute('data-theme', mode);
+          var meta = document.getElementById('orbit-theme-color');
+          if (meta) {
+            meta.setAttribute('content', mode === 'light' ? '#f7f3e9' : '#0b1020');
           }
         } catch (e) {}
       })();

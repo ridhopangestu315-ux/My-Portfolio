@@ -38,7 +38,7 @@ export const AboutAtmosphere: React.FC = () => {
           decoding="async"
           onError={() => setImgFailed(true)}
           data-testid="about-nasa-bg"
-          className={`absolute inset-0 h-full w-full object-cover transition-opacity duration-700 ${
+          className={`theme-bg-transition absolute inset-0 h-full w-full object-cover ${
             isDark
               ? 'opacity-[0.54] brightness-[0.82] contrast-[1.08] saturate-[1.06]'
               : 'opacity-[0.26] brightness-[1.04] contrast-[1.04] saturate-[0.84]'

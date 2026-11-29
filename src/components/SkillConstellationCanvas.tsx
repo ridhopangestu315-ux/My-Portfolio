@@ -535,10 +535,10 @@ export const SkillConstellationCanvas: React.FC<SkillConstellationCanvasProps> =
                       />
                     </span>
                     <span
-                      className={`mt-1.5 whitespace-nowrap rounded-full border px-2 py-0.5 text-[9.5px] font-medium leading-none backdrop-blur-md ${
+                      className={`mt-1.5 whitespace-nowrap rounded-full border px-2 py-0.5 text-[9.5px] font-medium leading-none ${
                         isDark
-                          ? 'bg-[#090f22]/90 text-[var(--text-primary)]'
-                          : 'bg-[var(--bg-surface)]/92 text-[var(--text-primary)]'
+                          ? 'bg-[#090f22]/92 text-[var(--text-primary)]'
+                          : 'bg-[var(--bg-surface)]/95 text-[var(--text-primary)]'
                       }`}
                       style={{
                         borderColor: isDark ? palette.pillBorderDark : palette.pillBorderLight,
@@ -585,7 +585,7 @@ export const SkillConstellationCanvas: React.FC<SkillConstellationCanvasProps> =
                           ? `0 0 18px ${isDark ? palette.haloDark : palette.haloLight}`
                           : undefined,
                       }}
-                      className={`absolute inline-flex -translate-x-1/2 -translate-y-1/2 cursor-pointer items-center gap-1.5 whitespace-nowrap rounded-full border px-2.5 py-0.5 text-[10px] font-medium tracking-[0.02em] backdrop-blur-md transition-all focus:outline-none focus-visible:ring-2 focus-visible:ring-[var(--solar-gold)] lg:text-[10.5px] ${
+                      className={`absolute inline-flex -translate-x-1/2 -translate-y-1/2 cursor-pointer items-center gap-1.5 whitespace-nowrap rounded-full border px-2.5 py-0.5 text-[10px] font-medium tracking-[0.02em] transition-[transform,opacity,background-color,border-color] focus:outline-none focus-visible:ring-2 focus-visible:ring-[var(--solar-gold)] lg:text-[10.5px] ${
                         isDark ? 'bg-[#0b132b]/84' : 'bg-[var(--bg-surface)]/92'
                       } ${isHighlighted ? 'scale-[1.05] opacity-100' : 'opacity-92 hover:opacity-100'}`}
                     >
