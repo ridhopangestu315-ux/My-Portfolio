@@ -118,7 +118,7 @@ export const AboutSection: React.FC<AboutSectionProps> = ({ onNavigate, onOpenOr
 
   return (
     <section
-      aria-label="About — The Explorer"
+      aria-label="Tentang Saya — Sang Penjelajah"
       className="relative min-h-[100dvh] w-full overflow-x-clip"
     >
       {/* Dedicated Cosmic Nebula, Earth Horizon & Ambient Lighting Stage */}
@@ -153,10 +153,10 @@ export const AboutSection: React.FC<AboutSectionProps> = ({ onNavigate, onOpenOr
               transition={{ duration: 0.48, delay: 0.04, ease: [0.22, 1, 0.36, 1] }}
               className="mt-3 uppercase"
             >
-              <span className="font-display block text-[clamp(2.5rem,5.2vw,4.35rem)] leading-[0.94] font-bold italic tracking-[-0.02em] text-[var(--text-primary)]">
+              <span className="font-display block text-[clamp(2.2rem,4.3vw,3.95rem)] leading-[0.94] font-bold italic tracking-[-0.02em] text-[var(--text-primary)]">
                 {about.headlinePrimary}
               </span>
-              <span className="font-editorial mt-0.5 block text-[clamp(2.65rem,5.5vw,4.65rem)] leading-[0.95] font-normal italic tracking-[0.01em] text-[var(--text-primary)]">
+              <span className="font-editorial mt-0.5 block text-[clamp(2.2rem,4.45vw,4.15rem)] leading-[0.96] font-normal italic tracking-[0.01em] text-[var(--text-primary)] sm:whitespace-nowrap">
                 {about.headlineSecondaryPrefix}{' '}
                 <span className="text-[var(--solar-gold)]">{about.headlineSecondaryAccent}</span>
               </span>
@@ -200,8 +200,10 @@ export const AboutSection: React.FC<AboutSectionProps> = ({ onNavigate, onOpenOr
                   href={resolveAssetUrl(about.resumeUrl)}
                   target="_blank"
                   rel="noopener noreferrer"
+                  aria-label={`Buka Curriculum Vitae ${PROFILE_DATA.ownerName}`}
+                  title="Buka Curriculum Vitae"
                   data-testid="about-view-resume"
-                  className="font-mono-tech group inline-flex min-h-[44px] flex-1 items-center justify-center gap-2 whitespace-nowrap rounded-[3px] border border-[var(--solar-bright)] bg-[var(--solar-bright)] px-5 py-2.5 text-[11px] font-semibold tracking-[0.2em] text-[var(--on-solar)] uppercase shadow-[0_0_24px_rgba(245,193,92,0.28)] transition-opacity hover:opacity-90 focus:outline-none focus-visible:ring-2 focus-visible:ring-[var(--solar-gold)] focus-visible:ring-offset-2 focus-visible:ring-offset-[var(--bg-primary)] sm:flex-none"
+                  className="font-mono-tech group inline-flex min-h-[44px] flex-1 items-center justify-center gap-2 whitespace-nowrap rounded-[3px] border border-[var(--solar-bright)] bg-[var(--solar-bright)] px-4 py-2.5 text-[11px] font-semibold tracking-[0.16em] text-[var(--on-solar)] uppercase shadow-[0_0_24px_rgba(245,193,92,0.28)] transition-opacity hover:opacity-90 focus:outline-none focus-visible:ring-2 focus-visible:ring-[var(--solar-gold)] focus-visible:ring-offset-2 focus-visible:ring-offset-[var(--bg-primary)] sm:flex-none sm:px-5 sm:tracking-[0.18em]"
                 >
                   <span>{about.resumeLabel}</span>
                   <ArrowUpRight
@@ -213,8 +215,10 @@ export const AboutSection: React.FC<AboutSectionProps> = ({ onNavigate, onOpenOr
                 <button
                   type="button"
                   onClick={() => setResumeModalOpen(true)}
+                  aria-label={`Lihat status Curriculum Vitae ${PROFILE_DATA.ownerName}`}
+                  title="Curriculum Vitae"
                   data-testid="about-view-resume"
-                  className="font-mono-tech group inline-flex min-h-[44px] flex-1 cursor-pointer items-center justify-center gap-2 whitespace-nowrap rounded-[3px] border border-[var(--solar-bright)] bg-[var(--solar-bright)] px-5 py-2.5 text-[11px] font-semibold tracking-[0.2em] text-[var(--on-solar)] uppercase shadow-[0_0_24px_rgba(245,193,92,0.28)] transition-opacity hover:opacity-90 focus:outline-none focus-visible:ring-2 focus-visible:ring-[var(--solar-gold)] focus-visible:ring-offset-2 focus-visible:ring-offset-[var(--bg-primary)] sm:flex-none"
+                  className="font-mono-tech group inline-flex min-h-[44px] flex-1 cursor-pointer items-center justify-center gap-2 whitespace-nowrap rounded-[3px] border border-[var(--solar-bright)] bg-[var(--solar-bright)] px-4 py-2.5 text-[11px] font-semibold tracking-[0.16em] text-[var(--on-solar)] uppercase shadow-[0_0_24px_rgba(245,193,92,0.28)] transition-opacity hover:opacity-90 focus:outline-none focus-visible:ring-2 focus-visible:ring-[var(--solar-gold)] focus-visible:ring-offset-2 focus-visible:ring-offset-[var(--bg-primary)] sm:flex-none sm:px-5 sm:tracking-[0.18em]"
                 >
                   <span>{about.resumeLabel}</span>
                   <ArrowUpRight
@@ -227,8 +231,10 @@ export const AboutSection: React.FC<AboutSectionProps> = ({ onNavigate, onOpenOr
               <button
                 type="button"
                 onClick={handleGoToContact}
+                aria-label={`Hubungi ${PROFILE_DATA.ownerName} melalui halaman Kontak`}
+                title="Buka halaman Kontak"
                 data-testid="about-get-in-touch"
-                className="cosmic-glass font-mono-tech theme-transition inline-flex min-h-[44px] flex-1 cursor-pointer items-center justify-center gap-2 whitespace-nowrap rounded-[3px] border border-[var(--border-strong)] px-5 py-2.5 text-[11px] tracking-[0.2em] text-[var(--text-primary)] uppercase transition-colors hover:border-[var(--solar-gold)] hover:text-[var(--solar-gold)] focus:outline-none focus-visible:ring-2 focus-visible:ring-[var(--solar-gold)] focus-visible:ring-offset-2 focus-visible:ring-offset-[var(--bg-primary)] sm:flex-none"
+                className="cosmic-glass font-mono-tech theme-transition inline-flex min-h-[44px] flex-1 cursor-pointer items-center justify-center gap-2 whitespace-nowrap rounded-[3px] border border-[var(--border-strong)] px-4 py-2.5 text-[11px] tracking-[0.16em] text-[var(--text-primary)] uppercase transition-colors hover:border-[var(--solar-gold)] hover:text-[var(--solar-gold)] focus:outline-none focus-visible:ring-2 focus-visible:ring-[var(--solar-gold)] focus-visible:ring-offset-2 focus-visible:ring-offset-[var(--bg-primary)] sm:flex-none sm:px-5 sm:tracking-[0.18em]"
               >
                 <Mail aria-hidden="true" className="h-3.5 w-3.5 shrink-0 text-[var(--text-secondary)]" />
                 <span>{about.contactLabel}</span>
@@ -237,7 +243,7 @@ export const AboutSection: React.FC<AboutSectionProps> = ({ onNavigate, onOpenOr
           </div>
 
           {/* 2. CENTER-RIGHT PORTRAIT STAGE (Rises seamlessly behind bottom panels on Desktop; centered below CTA on Mobile) */}
-          <div className="relative z-10 flex items-end justify-center pt-2 lg:col-span-4 lg:col-start-7 lg:row-span-2 lg:row-start-1 lg:-mb-12 lg:self-end lg:pt-0 xl:col-span-5 xl:col-start-6 xl:-mb-14">
+          <div className="relative z-10 flex items-end justify-center pt-2 lg:col-span-4 lg:col-start-7 lg:row-span-2 lg:row-start-1 lg:-mb-4 lg:self-end lg:pt-0 xl:col-span-5 xl:col-start-6 xl:-mb-5">
             <ExplorerPortrait
               imageUrl={PROFILE_DATA.portrait.imageUrl}
               alt={PROFILE_DATA.portrait.caption}
@@ -250,7 +256,7 @@ export const AboutSection: React.FC<AboutSectionProps> = ({ onNavigate, onOpenOr
             initial={{ opacity: 0, y: 12 }}
             animate={{ opacity: 1, y: 0 }}
             transition={{ duration: 0.48, delay: 0.2, ease: [0.22, 1, 0.36, 1] }}
-            aria-label="Personal traits"
+            aria-label="Karakter Personal"
             className="relative z-20 lg:col-span-6 lg:col-start-1 lg:row-start-2 lg:mt-5 lg:self-end lg:pb-4 xl:col-span-5 xl:mt-7 xl:pb-6"
           >
             <ul className="grid grid-cols-1 divide-y divide-[var(--border-subtle)] sm:grid-cols-3 sm:divide-x sm:divide-y-0">
@@ -383,20 +389,22 @@ export const AboutSection: React.FC<AboutSectionProps> = ({ onNavigate, onOpenOr
           {/* BOTTOM TELEMETRY BAR (Consistent with ORBIT Solar Navigation HUD) */}
           <div className="mt-5 flex flex-wrap items-center justify-between gap-2 border-t border-[var(--border-subtle)]/70 pt-3">
             <span className="font-mono-tech text-[10px] tracking-[0.22em] text-[var(--text-muted)] uppercase">
-              SOLAR NAVIGATION · ABOUT
+              NAVIGASI ORBIT · TENTANG SAYA
             </span>
 
             {onOpenOrbit ? (
               <button
                 type="button"
                 onClick={onOpenOrbit}
-                className="font-mono-tech cursor-pointer text-[10px] tracking-[0.2em] text-[var(--text-muted)] uppercase transition-colors hover:text-[var(--solar-gold)] focus:outline-none focus-visible:ring-2 focus-visible:ring-[var(--solar-gold)]"
+                aria-label="Buka Navigasi Radial Orbit (Pintasan: O)"
+                title="Buka Orbit (O)"
+                className="font-mono-tech cursor-pointer text-[10px] tracking-[0.18em] text-[var(--text-muted)] uppercase transition-colors hover:text-[var(--solar-gold)] focus:outline-none focus-visible:ring-2 focus-visible:ring-[var(--solar-gold)]"
               >
-                DRAG OR SCROLL TO EXPLORE · PRESS [O] FOR ORBIT
+                GESER ATAU GULIR UNTUK MENJELAJAH · TEKAN [O] UNTUK ORBIT
               </button>
             ) : (
-              <span className="font-mono-tech text-[10px] tracking-[0.2em] text-[var(--text-muted)] uppercase">
-                DRAG OR SCROLL TO EXPLORE · PRESS [O] FOR ORBIT
+              <span className="font-mono-tech text-[10px] tracking-[0.18em] text-[var(--text-muted)] uppercase">
+                GESER ATAU GULIR UNTUK MENJELAJAH · TEKAN [O] UNTUK ORBIT
               </span>
             )}
           </div>

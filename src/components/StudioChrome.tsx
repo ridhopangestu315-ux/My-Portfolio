@@ -33,7 +33,8 @@ export const StudioChrome: React.FC<StudioChromeProps> = ({
         <button
           type="button"
           onClick={() => onNavigate(NAV_STATIONS[0])}
-          aria-label="ORBIT — Return to Home"
+          aria-label="ORBIT — Kembali ke Beranda"
+          title="Kembali ke Beranda"
           className="pointer-events-auto group flex cursor-pointer items-center gap-2.5 rounded-full pr-1.5 focus:outline-none focus-visible:ring-2 focus-visible:ring-[var(--solar-gold)]"
         >
           <span className="relative flex h-7 w-7 items-center justify-center rounded-full border border-[var(--border-strong)] bg-[var(--bg-glass)] backdrop-blur-md transition-colors group-hover:border-[var(--solar-gold)]">
@@ -67,14 +68,14 @@ export const StudioChrome: React.FC<StudioChromeProps> = ({
         />
 
         <div className="hidden items-center gap-2.5 sm:flex">
-          <span className="font-mono-tech text-[11px] tracking-[0.2em] text-[var(--solar-gold)] uppercase">
+          <span className="font-mono-tech whitespace-nowrap text-[11px] tracking-[0.2em] text-[var(--solar-gold)] uppercase">
             {currentStation ? currentStation.index : '404'}
           </span>
-          <span className="font-mono-tech text-[11px] tracking-[0.2em] text-[var(--text-secondary)] uppercase">
-            {currentStation ? currentStation.label : 'OFF ORBIT'}
+          <span className="font-mono-tech whitespace-nowrap text-[11px] tracking-[0.2em] text-[var(--text-secondary)] uppercase">
+            {currentStation ? currentStation.label : 'DI LUAR ORBIT'}
           </span>
           {currentStation && (
-            <span className="font-mono-tech hidden text-[10px] tracking-[0.18em] text-[var(--text-muted)] uppercase md:inline">
+            <span className="font-mono-tech hidden whitespace-nowrap text-[10px] tracking-[0.18em] text-[var(--text-muted)] uppercase lg:inline">
               · {currentStation.coordinates}
             </span>
           )}
@@ -86,12 +87,12 @@ export const StudioChrome: React.FC<StudioChromeProps> = ({
         <button
           type="button"
           onClick={onOpenOrbit}
-          aria-label="Open Solar Radial Navigation (Shortcut: O)"
-          title="Open Solar Navigation (O)"
+          aria-label="Buka Orbit — Navigasi Radial (Pintasan: O)"
+          title="Buka Orbit (O)"
           className="cosmic-glass theme-transition pointer-events-auto hidden cursor-pointer items-center gap-2 rounded-full border border-[var(--border-subtle)] px-3.5 py-1.5 text-[11px] text-[var(--text-secondary)] transition-colors hover:border-[var(--solar-gold)] hover:text-[var(--text-primary)] focus:outline-none focus-visible:ring-2 focus-visible:ring-[var(--solar-gold)] sm:flex"
         >
           <Compass aria-hidden="true" className="h-3.5 w-3.5 text-[var(--solar-gold)]" />
-          <span className="font-mono-tech tracking-[0.2em] uppercase">ORBIT</span>
+          <span className="font-mono-tech whitespace-nowrap tracking-[0.18em] uppercase">BUKA ORBIT</span>
           <kbd className="font-mono-tech rounded border border-[var(--border-subtle)] px-1.5 py-0.5 text-[9px] text-[var(--text-muted)]">
             O
           </kbd>
@@ -102,7 +103,8 @@ export const StudioChrome: React.FC<StudioChromeProps> = ({
           role="switch"
           aria-checked={!isDark}
           onClick={toggleTheme}
-          aria-label={isDark ? 'Switch to Light Warm Cosmic Theme' : 'Switch to Deep Space Dark Theme'}
+          aria-label={isDark ? 'Beralih ke Mode Terang' : 'Beralih ke Mode Gelap'}
+          title={isDark ? 'Mode Gelap — Klik untuk Mode Terang' : 'Mode Terang — Klik untuk Mode Gelap'}
           data-testid="theme-toggle"
           className="cosmic-glass theme-transition pointer-events-auto relative flex h-10 w-10 cursor-pointer items-center justify-center rounded-full border border-[var(--border-strong)] p-0 text-[var(--text-primary)] transition-colors hover:border-[var(--solar-gold)] focus:outline-none focus-visible:ring-2 focus-visible:ring-[var(--solar-gold)] sm:h-9 sm:w-auto sm:gap-2 sm:p-1 sm:pr-3"
         >
@@ -132,8 +134,8 @@ export const StudioChrome: React.FC<StudioChromeProps> = ({
               )}
             </span>
           </span>
-          <span className="font-mono-tech hidden text-[10px] tracking-[0.18em] text-[var(--text-secondary)] uppercase sm:inline">
-            {isDark ? 'DARK' : 'LIGHT'}
+          <span className="font-mono-tech hidden whitespace-nowrap text-[10px] tracking-[0.16em] text-[var(--text-secondary)] uppercase sm:inline">
+            {isDark ? 'MODE GELAP' : 'MODE TERANG'}
           </span>
         </button>
       </div>

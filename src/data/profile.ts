@@ -7,15 +7,15 @@ import { ProfileData } from '../types/portfolio';
  */
 export const PROFILE_DATA: ProfileData = {
   brandName: 'ORBIT',
-  ownerName: '[NAMA LENGKAP]',
-  roleLabel: 'INFORMATICS STUDENT',
+  ownerName: 'Ridho Pangestu',
+  roleLabel: 'MAHASISWA INFORMATIKA',
   location: '[CITY, COUNTRY]',
   availabilityStatus: 'OPEN TO COLLABORATIONS & LEARNING OPPORTUNITIES',
   currentFocus:
     'Informatics coursework, structured web architecture, and thoughtful interactive interfaces',
-  heroHeadline: ['NAVIGATING', 'DIGITAL', 'EXPERIENCES.'],
+  heroHeadline: ['MENJELAJAHI', 'DUNIA', 'DIGITAL.'],
   heroStatement:
-    'Exploring software architecture and interactive interfaces with clarity, precision, and deliberate craft.',
+    'Mahasiswa Informatika yang tertarik pada pengembangan perangkat lunak, teknologi, dan eksplorasi ide menjadi solusi digital.',
   aboutLead:
     'At the intersection of disciplined engineering and restrained visual craft, I study how software can feel calm, intelligible, and enduring.',
   aboutParagraphs: [
@@ -24,91 +24,91 @@ export const PROFILE_DATA: ProfileData = {
     '[Current Direction Placeholder] Share what you are actively studying and building next.',
   ],
   aboutExplorer: {
-    eyebrow: 'ABOUT · THE EXPLORER',
-    headlinePrimary: 'ABOUT',
-    headlineSecondaryPrefix: 'THE',
-    headlineSecondaryAccent: 'EXPLORER.',
-    // Editable placeholder intro — customize with your verified personal bio in src/data/profile.ts
-    bio: 'A curious builder who enjoys turning ideas into useful, thoughtful, and well-crafted digital experiences.',
-    isBioPlaceholder: true,
-    // Set to '/assets/resume.pdf' (or external link) when your verified resume is ready
+    eyebrow: 'TENTANG SAYA · SANG PENJELAJAH',
+    headlinePrimary: 'TENTANG',
+    headlineSecondaryPrefix: 'SANG',
+    headlineSecondaryAccent: 'PENJELAJAH.',
+    // Narasi personal berdasarkan fakta terverifikasi di src/data/profile.ts
+    bio: 'Saya adalah mahasiswa Informatika di Institut Teknologi Adhi Tama Surabaya. Saya tertarik pada pengembangan perangkat lunak, teknologi, dan proses mengubah ide menjadi solusi digital.',
+    isBioPlaceholder: false,
+    // Isi dengan '/assets/cv-ridho-pangestu.pdf' (atau tautan eksternal) saat CV resmi tersedia
     resumeUrl: null,
-    resumeLabel: 'VIEW RESUME',
-    contactLabel: 'GET IN TOUCH',
-    // Editable reference traits — confirm or customize in src/data/profile.ts
+    resumeLabel: 'CURRICULUM VITAE',
+    contactLabel: 'HUBUNGI SAYA',
+    // Placeholder karakter personal dari referensi — dapat dikonfirmasi atau disesuaikan di src/data/profile.ts
     traits: [
       {
         id: 'curious',
         icon: 'rocket',
-        title: 'Curious',
-        description: 'Always learning new things',
+        title: 'Ingin Tahu',
+        description: 'Terus belajar hal-hal baru',
         isPlaceholder: true,
       },
       {
         id: 'analytical',
         icon: 'layers',
-        title: 'Analytical',
-        description: 'Solving problems with logic',
+        title: 'Analitis',
+        description: 'Mengurai masalah secara logis',
         isPlaceholder: true,
       },
       {
         id: 'detail-oriented',
         icon: 'precision',
-        title: 'Detail-oriented',
-        description: 'Crafting with care and purpose',
+        title: 'Teliti',
+        description: 'Menjaga ketepatan dan kualitas',
         isPlaceholder: true,
       },
     ],
     background: {
-      heading: 'MY BACKGROUND',
-      // Verified academic identity
-      status: 'Informatics Student',
+      heading: 'LATAR BELAKANG',
+      // Identitas akademik terverifikasi
+      status: 'Mahasiswa Informatika',
       institution: 'Institut Teknologi Adhi Tama Surabaya (ITATS)',
-      // Editable learning focus — customize in src/data/profile.ts
+      // Fokus pembelajaran — dapat disesuaikan lebih lanjut di src/data/profile.ts
       focusDescription:
-        'Currently focusing on software development, with a strong interest in building digital products that are functional, intuitive, and meaningful.',
+        'Berfokus pada pembelajaran pengembangan perangkat lunak dan teknologi, dengan ketertarikan dalam mengeksplorasi ide menjadi solusi digital yang fungsional dan bermanfaat.',
       isFocusPlaceholder: true,
     },
     interests: {
-      heading: 'MY INTERESTS',
-      // Centralized editable interest categories
+      heading: 'MINAT DAN KETERTARIKAN',
+      // Kategori minat terpusat — dapat disesuaikan di src/data/profile.ts
       items: [
         {
           id: 'software-development',
           icon: 'code',
-          label: 'Software Development',
+          label: 'Pengembangan Perangkat Lunak',
           isPlaceholder: true,
         },
         {
           id: 'ui-ux-design',
           icon: 'hexagon',
-          label: 'UI/UX Design',
+          label: 'Desain UI/UX',
           isPlaceholder: true,
         },
         {
           id: 'product-building',
           icon: 'cube',
-          label: 'Product Building',
+          label: 'Produk Digital',
           isPlaceholder: true,
         },
         {
           id: 'technology-innovation',
           icon: 'pulse',
-          label: 'Technology & Innovation',
+          label: 'Teknologi & Inovasi',
           isPlaceholder: true,
         },
       ],
     },
   },
   educationSummary: {
-    degree: 'Informatics Student',
+    degree: 'Mahasiswa Informatika',
     institution: 'Institut Teknologi Adhi Tama Surabaya (ITATS)',
-    period: '[Academic Period]',
+    period: '[Periode Studi]',
     focusAreas: [
-      'Software Development',
-      'UI/UX Design',
-      'Product Building',
-      'Technology & Innovation',
+      'Pengembangan Perangkat Lunak',
+      'Desain UI/UX',
+      'Produk Digital',
+      'Teknologi & Inovasi',
     ],
   },
   technicalInterests: [
@@ -141,10 +141,10 @@ export const PROFILE_DATA: ProfileData = {
     },
   ],
   portrait: {
-    imageUrl: null, // Set to '/assets/your-portrait.jpg' only when a verified personal photograph is ready
-    placeholderLabel: 'PERSONAL PORTRAIT — 3:4',
-    aspectNote: 'UNASSIGNED · UPDATE portrait.imageUrl IN src/data/profile.ts',
-    caption: '[NAMA LENGKAP] · Verified Portrait Slot',
+    imageUrl: '/assets/ridho-portrait.png',
+    placeholderLabel: 'POTRET PERSONAL — 3:4',
+    aspectNote: 'BELUM TERISI · PERBARUI portrait.imageUrl DI src/data/profile.ts',
+    caption: 'Portrait Ridho Pangestu, mahasiswa Informatika ITATS',
   },
   contact: {
     closingStatement:

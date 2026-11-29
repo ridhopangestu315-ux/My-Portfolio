@@ -47,12 +47,12 @@ const PortfolioShell: React.FC = () => {
   // Synchronize document title with active station or 404 state
   useEffect(() => {
     if (!matchedStation) {
-      document.title = '404 — Off Orbit · ORBIT';
+      document.title = '404 — Di Luar Orbit · ORBIT';
       return;
     }
     document.title =
       matchedStation.id === 'home'
-        ? 'ORBIT — Solar Navigation Portfolio'
+        ? 'ORBIT — Portofolio Navigasi Orbit · Ridho Pangestu'
         : `${matchedStation.index} ${matchedStation.label} — ORBIT`;
   }, [matchedStation]);
 

@@ -754,7 +754,8 @@ export const OrbitNavigation: React.FC<OrbitNavigationProps> = ({
                   }}
                   whileHover={{ scale: 1.045 }}
                   whileTap={{ scale: 0.97 }}
-                  aria-label="Click Sun to open 6-station Solar Radial Navigation"
+                  aria-label="Klik Matahari untuk membuka Navigasi Radial 6 stasiun ORBIT"
+                  title="Klik Matahari untuk membuka Orbit"
                   aria-expanded={false}
                   data-orbit-trigger="sun"
                   data-testid="orbit-center-trigger"
@@ -783,12 +784,12 @@ export const OrbitNavigation: React.FC<OrbitNavigationProps> = ({
                       strokeWidth="1"
                     />
                   </svg>
-                  <div className="cosmic-glass w-44 border border-[var(--border-subtle)] px-3 py-2 text-left shadow-[var(--shadow-subtle)]">
-                    <p className="font-mono-tech text-[10px] font-medium tracking-[0.22em] text-[var(--solar-gold)] uppercase">
-                      SUN · ORBIT CORE
+                  <div className="cosmic-glass w-48 border border-[var(--border-subtle)] px-3 py-2 text-left shadow-[var(--shadow-subtle)]">
+                    <p className="font-mono-tech text-[10px] font-medium tracking-[0.2em] text-[var(--solar-gold)] uppercase">
+                      MATAHARI · PUSAT ORBIT
                     </p>
                     <p className="mt-1 text-[11px] leading-snug text-[var(--text-secondary)]">
-                      Click the Sun to reveal &amp; rotate all 6 stations.
+                      Klik Matahari untuk membuka &amp; memutar 6 stasiun.
                     </p>
                   </div>
                 </div>
@@ -798,17 +799,18 @@ export const OrbitNavigation: React.FC<OrbitNavigationProps> = ({
                   ref={sunLabelTriggerRef}
                   type="button"
                   data-orbit-trigger="sun-label"
+                  aria-label="Masuk Orbit — Buka Navigasi Radial 6 stasiun"
                   onClick={() => {
                     orbitAudio.unlock();
                     onOpenChange(true);
                   }}
-                  className="cosmic-glass font-mono-tech mt-3.5 flex cursor-pointer items-center gap-2 whitespace-nowrap rounded-full border border-[var(--border-subtle)] px-3.5 py-1.5 text-[10px] tracking-[0.24em] text-[var(--text-secondary)] uppercase transition-colors hover:border-[var(--solar-gold)] hover:text-[var(--solar-gold)] focus:outline-none focus-visible:ring-2 focus-visible:ring-[var(--solar-gold)] sm:mt-5"
+                  className="cosmic-glass font-mono-tech mt-3.5 flex cursor-pointer items-center gap-2 whitespace-nowrap rounded-full border border-[var(--border-subtle)] px-3.5 py-1.5 text-[10px] tracking-[0.22em] text-[var(--text-secondary)] uppercase transition-colors hover:border-[var(--solar-gold)] hover:text-[var(--solar-gold)] focus:outline-none focus-visible:ring-2 focus-visible:ring-[var(--solar-gold)] sm:mt-5"
                 >
                   <span
                     aria-hidden="true"
                     className="inline-block h-1.5 w-1.5 rounded-full bg-[var(--solar-gold)]"
                   />
-                  <span>ENTER ORBIT</span>
+                  <span>MASUK ORBIT</span>
                   <span className="text-[var(--text-muted)]">· 01—06</span>
                 </button>
               </div>
@@ -822,7 +824,8 @@ export const OrbitNavigation: React.FC<OrbitNavigationProps> = ({
                 }}
                 whileHover={{ y: -2 }}
                 whileTap={{ scale: 0.97 }}
-                aria-label="Open Solar Radial Navigation wheel"
+                aria-label="Buka Orbit — Navigasi Radial"
+                title="Buka Orbit (O)"
                 aria-expanded={false}
                 data-orbit-trigger="docked"
                 data-testid="orbit-docked-trigger"
@@ -846,11 +849,11 @@ export const OrbitNavigation: React.FC<OrbitNavigationProps> = ({
                   <span className="font-mono-tech text-[11px] tracking-[0.18em] text-[var(--solar-gold)]">
                     {currentStation ? currentStation.index : '404'}
                   </span>
-                  <span className="font-display text-xs font-medium tracking-[0.2em] text-[var(--text-primary)] uppercase">
-                    {currentStation ? currentStation.label : 'OFF ORBIT'}
+                  <span className="font-display whitespace-nowrap text-xs font-medium tracking-[0.16em] text-[var(--text-primary)] uppercase">
+                    {currentStation ? currentStation.label : 'DI LUAR ORBIT'}
                   </span>
-                  <span className="font-mono-tech hidden text-[10px] tracking-[0.16em] text-[var(--text-muted)] sm:inline">
-                    / SOLAR DIAL
+                  <span className="font-mono-tech hidden whitespace-nowrap text-[10px] tracking-[0.16em] text-[var(--text-muted)] sm:inline">
+                    / NAVIGASI ORBIT
                   </span>
                 </span>
               </motion.button>
@@ -871,7 +874,7 @@ export const OrbitNavigation: React.FC<OrbitNavigationProps> = ({
             transition={{ duration: 0.28, ease: [0.22, 1, 0.36, 1] }}
             role="dialog"
             aria-modal="true"
-            aria-label="Solar Radial Navigation"
+            aria-label="Navigasi Radial Orbit"
             data-testid="orbit-radial-dialog"
             className="fixed inset-0 z-50 flex flex-col items-center justify-center overflow-hidden bg-[var(--bg-overlay)] backdrop-blur-md select-none"
           >
@@ -879,7 +882,7 @@ export const OrbitNavigation: React.FC<OrbitNavigationProps> = ({
             <button
               type="button"
               tabIndex={-1}
-              aria-label="Close solar radial navigation"
+              aria-label="Tutup Orbit"
               onClick={() => onOpenChange(false)}
               className="absolute inset-0 h-full w-full cursor-default"
             />
@@ -888,8 +891,8 @@ export const OrbitNavigation: React.FC<OrbitNavigationProps> = ({
             <div className="pointer-events-none absolute inset-x-0 top-0 z-20 flex items-center justify-between px-5 py-5 sm:px-9 sm:py-7">
               <div className="flex items-center gap-3">
                 <span className="h-2 w-2 rounded-full bg-[var(--solar-gold)]" />
-                <span className="font-mono-tech text-[11px] tracking-[0.24em] text-[var(--text-secondary)] uppercase">
-                  SOLAR NAVIGATION · {displayAngle}° · {highlightedStation.coordinates}
+                <span className="font-mono-tech text-[11px] tracking-[0.22em] text-[var(--text-secondary)] uppercase">
+                  NAVIGASI ORBIT · {displayAngle}° · {highlightedStation.coordinates}
                 </span>
               </div>
 
@@ -900,10 +903,14 @@ export const OrbitNavigation: React.FC<OrbitNavigationProps> = ({
                   aria-pressed={soundEnabled}
                   aria-label={
                     soundEnabled
-                      ? 'Mute Solar Navigation sound effects'
-                      : 'Enable Solar Navigation sound effects'
+                      ? 'Suara Aktif — Nonaktifkan efek suara Navigasi Orbit'
+                      : 'Suara Nonaktif — Aktifkan efek suara Navigasi Orbit'
                   }
-                  title={soundEnabled ? 'Sound ON (click to mute)' : 'Sound OFF (click to enable)'}
+                  title={
+                    soundEnabled
+                      ? 'Suara Aktif (klik untuk nonaktifkan)'
+                      : 'Suara Nonaktif (klik untuk aktifkan)'
+                  }
                   data-testid="orbit-sound-toggle"
                   data-sound-enabled={soundEnabled ? 'true' : 'false'}
                   className={`cosmic-glass theme-transition flex cursor-pointer items-center gap-2 rounded-full border px-3 py-2 text-xs transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-[var(--solar-gold)] ${
@@ -917,20 +924,21 @@ export const OrbitNavigation: React.FC<OrbitNavigationProps> = ({
                   ) : (
                     <VolumeX aria-hidden="true" className="h-3.5 w-3.5" />
                   )}
-                  <span className="font-mono-tech hidden text-[10px] tracking-[0.18em] uppercase sm:inline">
-                    {soundEnabled ? 'SFX ON' : 'SFX OFF'}
+                  <span className="font-mono-tech hidden whitespace-nowrap text-[10px] tracking-[0.16em] uppercase sm:inline">
+                    {soundEnabled ? 'SUARA AKTIF' : 'SUARA NONAKTIF'}
                   </span>
                 </button>
 
                 <button
                   type="button"
                   onClick={() => onOpenChange(false)}
-                  aria-label="Close Solar Radial Navigation"
+                  aria-label="Tutup Orbit"
+                  title="Tutup Orbit (Esc)"
                   data-testid="orbit-close-button"
                   className="cosmic-glass theme-transition flex cursor-pointer items-center gap-2 rounded-full border border-[var(--border-strong)] px-3.5 py-2 text-xs text-[var(--text-primary)] transition-colors hover:border-[var(--solar-gold)] hover:text-[var(--solar-gold)] focus:outline-none focus-visible:ring-2 focus-visible:ring-[var(--solar-gold)]"
                 >
-                  <span className="font-mono-tech hidden text-[10px] tracking-[0.2em] uppercase sm:inline">
-                    ESC
+                  <span className="font-mono-tech hidden whitespace-nowrap text-[10px] tracking-[0.18em] uppercase sm:inline">
+                    TUTUP ORBIT
                   </span>
                   <X aria-hidden="true" className="h-3.5 w-3.5" />
                 </button>
@@ -950,8 +958,8 @@ export const OrbitNavigation: React.FC<OrbitNavigationProps> = ({
                 aria-hidden="true"
                 className="pointer-events-none absolute -top-8 left-1/2 z-30 flex -translate-x-1/2 flex-col items-center gap-1"
               >
-                <span className="font-mono-tech text-[10px] tracking-[0.28em] text-[var(--solar-gold)] uppercase">
-                  ALIGNED
+                <span className="font-mono-tech text-[10px] tracking-[0.26em] text-[var(--solar-gold)] uppercase">
+                  TERPILIH
                 </span>
                 <span className="h-3.5 w-[1.5px] bg-[var(--solar-gold)]" />
               </div>
@@ -1073,9 +1081,9 @@ export const OrbitNavigation: React.FC<OrbitNavigationProps> = ({
                     <div
                       key={station.id}
                       style={{
-                        transform: `translate(${x}px, ${y}px)`,
+                        transform: `translate(calc(-50% + ${x}px), calc(-50% + ${y}px))`,
                       }}
-                      className="absolute left-1/2 top-1/2 z-20 -ml-[58px] -mt-[23px] sm:-ml-[68px] sm:-mt-[25px]"
+                      className="absolute left-1/2 top-1/2 z-20"
                     >
                       <motion.button
                         type="button"
@@ -1095,21 +1103,21 @@ export const OrbitNavigation: React.FC<OrbitNavigationProps> = ({
                           if (suppressClickRef.current) return;
                           commitNavigation(station, index);
                         }}
-                        className={`cosmic-glass group relative flex h-[46px] w-[116px] cursor-pointer items-center justify-center rounded-full border px-3 transition-[background-color,border-color,color,box-shadow] duration-200 focus:outline-none focus-visible:ring-2 focus-visible:ring-[var(--solar-gold)] sm:h-[50px] sm:w-[136px] ${
+                        className={`cosmic-glass group relative flex h-[44px] min-w-[112px] cursor-pointer items-center justify-center whitespace-nowrap rounded-full border px-3 transition-[background-color,border-color,color,box-shadow] duration-200 focus:outline-none focus-visible:ring-2 focus-visible:ring-[var(--solar-gold)] sm:h-[48px] sm:min-w-[144px] sm:px-4 ${
                           isHighlighted
                             ? 'border-[var(--solar-gold)] bg-[var(--bg-surface)] text-[var(--text-primary)] shadow-[0_0_28px_rgba(255,184,77,0.3)]'
                             : 'border-[var(--border-strong)] text-[var(--text-secondary)] hover:border-[var(--solar-line)] hover:text-[var(--text-primary)]'
                         }`}
                       >
-                        <span className="flex items-center gap-2">
+                        <span className="flex items-center gap-1.5 sm:gap-2">
                           <span
-                            className={`font-mono-tech text-[10px] tracking-[0.14em] ${
+                            className={`font-mono-tech text-[9.5px] tracking-[0.12em] sm:text-[10px] sm:tracking-[0.14em] ${
                               isHighlighted ? 'text-[var(--solar-gold)]' : 'text-[var(--text-muted)]'
                             }`}
                           >
                             {station.index}
                           </span>
-                          <span className="font-display text-[11px] font-medium tracking-[0.16em] uppercase sm:text-xs">
+                          <span className="font-display text-[10px] font-medium tracking-[0.09em] uppercase sm:text-[11px] sm:tracking-[0.13em]">
                             {station.label}
                           </span>
                         </span>
@@ -1129,8 +1137,8 @@ export const OrbitNavigation: React.FC<OrbitNavigationProps> = ({
                   type="button"
                   data-orbit-hub-action="true"
                   data-testid="orbit-sun-close"
-                  aria-label="Click Sun to close Solar Radial Navigation"
-                  title="Click Sun to close radial menu"
+                  aria-label="Klik Matahari untuk menutup Orbit"
+                  title="Tutup Orbit"
                   onClick={(e) => {
                     e.stopPropagation();
                     if (suppressClickRef.current) return;
@@ -1146,17 +1154,17 @@ export const OrbitNavigation: React.FC<OrbitNavigationProps> = ({
                     isDark={isDark}
                   />
                   <span
-                    className="pointer-events-none absolute inset-0 flex flex-col items-center justify-center rounded-full px-3 text-center"
+                    className="pointer-events-none absolute inset-0 flex flex-col items-center justify-center rounded-full px-2.5 text-center"
                     style={{ textShadow: '0 1px 10px rgba(255,248,225,0.65)' }}
                   >
-                    <span className="font-mono-tech text-[10px] font-semibold tracking-[0.22em] text-[#070914] uppercase">
+                    <span className="font-mono-tech text-[9.5px] font-semibold tracking-[0.18em] text-[#070914] uppercase sm:text-[10px]">
                       {highlightedStation.index} / 06
                     </span>
-                    <span className="font-display mt-0.5 text-xs font-bold tracking-[0.16em] text-[#070914] uppercase sm:text-sm">
+                    <span className="font-display mt-0.5 text-[10.5px] leading-[1.15] font-bold tracking-[0.1em] text-[#070914] uppercase sm:text-[12.5px] sm:tracking-[0.12em]">
                       {highlightedStation.label}
                     </span>
-                    <span className="font-mono-tech mt-1 text-[9px] font-medium tracking-[0.18em] text-[#070914]/80 uppercase">
-                      CLOSE
+                    <span className="font-mono-tech mt-1 text-[8.5px] font-medium tracking-[0.18em] text-[#070914]/80 uppercase sm:text-[9px]">
+                      TUTUP
                     </span>
                   </span>
                 </button>
@@ -1169,16 +1177,16 @@ export const OrbitNavigation: React.FC<OrbitNavigationProps> = ({
                 {highlightedStation.subtitle}
               </p>
 
-              <div className="flex items-center gap-2.5">
+              <div className="flex flex-wrap items-center justify-center gap-2 sm:flex-nowrap sm:gap-2.5">
                 <button
                   type="button"
                   onClick={() => stepRotation(1)}
-                  aria-label="Rotate orbit counterclockwise"
+                  aria-label="Putar orbit ke stasiun sebelumnya"
                   data-testid="orbit-rotate-prev"
-                  className="cosmic-glass theme-transition flex cursor-pointer items-center gap-1.5 rounded-full border border-[var(--border-strong)] px-4 py-2 text-[11px] text-[var(--text-secondary)] transition-colors hover:border-[var(--solar-gold)] hover:text-[var(--text-primary)] focus:outline-none focus-visible:ring-2 focus-visible:ring-[var(--solar-gold)]"
+                  className="cosmic-glass theme-transition flex cursor-pointer items-center gap-1.5 whitespace-nowrap rounded-full border border-[var(--border-strong)] px-3.5 py-2 text-[11px] text-[var(--text-secondary)] transition-colors hover:border-[var(--solar-gold)] hover:text-[var(--text-primary)] focus:outline-none focus-visible:ring-2 focus-visible:ring-[var(--solar-gold)] sm:px-4"
                 >
                   <RotateCcw aria-hidden="true" className="h-3.5 w-3.5" />
-                  <span className="font-mono-tech text-[10px] tracking-[0.16em] uppercase">PREV</span>
+                  <span className="font-mono-tech text-[10px] tracking-[0.14em] uppercase">SEBELUMNYA</span>
                 </button>
 
                 <button
@@ -1186,30 +1194,30 @@ export const OrbitNavigation: React.FC<OrbitNavigationProps> = ({
                   type="button"
                   data-testid="orbit-hub-enter"
                   onClick={() => commitNavigation(highlightedStation, highlightedIndex)}
-                  className="theme-transition flex cursor-pointer items-center gap-2 rounded-full border border-[var(--solar-bright)] bg-[var(--solar-bright)] px-5 py-2 text-[11px] font-semibold text-[var(--on-solar)] shadow-[0_0_24px_rgba(255,184,77,0.28)] transition-opacity hover:opacity-92 focus:outline-none focus-visible:ring-2 focus-visible:ring-[var(--solar-gold)] focus-visible:ring-offset-2 focus-visible:ring-offset-[var(--bg-primary)]"
+                  className="theme-transition flex cursor-pointer items-center gap-2 whitespace-nowrap rounded-full border border-[var(--solar-bright)] bg-[var(--solar-bright)] px-4 py-2 text-[11px] font-semibold text-[var(--on-solar)] shadow-[0_0_24px_rgba(255,184,77,0.28)] transition-opacity hover:opacity-92 focus:outline-none focus-visible:ring-2 focus-visible:ring-[var(--solar-gold)] focus-visible:ring-offset-2 focus-visible:ring-offset-[var(--bg-primary)] sm:px-5"
                 >
-                  <span className="font-mono-tech text-[10px] tracking-[0.18em] uppercase">
+                  <span className="font-mono-tech text-[10px] tracking-[0.15em] uppercase">
                     {highlightedStation.id === activeSection
-                      ? `STAY ON ${highlightedStation.label}`
-                      : `OPEN ${highlightedStation.label}`}
+                      ? `TETAP DI ${highlightedStation.label}`
+                      : `BUKA ${highlightedStation.label}`}
                   </span>
-                  <ArrowUpRight aria-hidden="true" className="h-3.5 w-3.5" />
+                  <ArrowUpRight aria-hidden="true" className="h-3.5 w-3.5 shrink-0" />
                 </button>
 
                 <button
                   type="button"
                   onClick={() => stepRotation(-1)}
-                  aria-label="Rotate orbit clockwise"
+                  aria-label="Putar orbit ke stasiun berikutnya"
                   data-testid="orbit-rotate-next"
-                  className="cosmic-glass theme-transition flex cursor-pointer items-center gap-1.5 rounded-full border border-[var(--border-strong)] px-4 py-2 text-[11px] text-[var(--text-secondary)] transition-colors hover:border-[var(--solar-gold)] hover:text-[var(--text-primary)] focus:outline-none focus-visible:ring-2 focus-visible:ring-[var(--solar-gold)]"
+                  className="cosmic-glass theme-transition flex cursor-pointer items-center gap-1.5 whitespace-nowrap rounded-full border border-[var(--border-strong)] px-3.5 py-2 text-[11px] text-[var(--text-secondary)] transition-colors hover:border-[var(--solar-gold)] hover:text-[var(--text-primary)] focus:outline-none focus-visible:ring-2 focus-visible:ring-[var(--solar-gold)] sm:px-4"
                 >
-                  <span className="font-mono-tech text-[10px] tracking-[0.16em] uppercase">NEXT</span>
+                  <span className="font-mono-tech text-[10px] tracking-[0.14em] uppercase">BERIKUTNYA</span>
                   <RotateCw aria-hidden="true" className="h-3.5 w-3.5" />
                 </button>
               </div>
 
-              <p className="font-mono-tech text-center text-[10px] tracking-[0.2em] text-[var(--text-muted)] uppercase">
-                DRAG RING · SCROLL WHEEL · ARROW KEYS · CLICK SUN TO CLOSE
+              <p className="font-mono-tech text-center text-[10px] tracking-[0.18em] text-[var(--text-muted)] uppercase">
+                GESER CINCIN · GULIR RODA · TOMBOL PANAH · KLIK MATAHARI UNTUK MENUTUP
               </p>
             </div>
           </motion.div>

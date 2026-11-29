@@ -236,7 +236,7 @@ export const HomeSection: React.FC<HomeSectionProps> = ({ onOpenOrbit, onNavigat
 
   return (
     <section
-      aria-label="Home — Solar Navigation"
+      aria-label="Beranda — Navigasi Orbit"
       className="relative flex min-h-[100dvh] w-full flex-col justify-between overflow-hidden px-5 pb-5 pt-[74px] sm:px-9 sm:pb-7 sm:pt-24 lg:px-12 lg:pb-8"
     >
       {/* LIVING SOLAR SYSTEM STAGE (Visible elliptical orbital rings behind 3-depth free-floating planets + spherical Earth + ISS) */}
@@ -638,7 +638,7 @@ export const HomeSection: React.FC<HomeSectionProps> = ({ onOpenOrbit, onNavigat
               className="inline-block h-1.5 w-1.5 rounded-full bg-[var(--solar-gold)]"
             />
             <span className="font-mono-tech text-[11px] tracking-[0.28em] text-[var(--solar-gold)] uppercase">
-              PORTFOLIO · SOLAR SYSTEM
+              PORTOFOLIO · TATA SURYA
             </span>
           </motion.div>
 
@@ -646,7 +646,7 @@ export const HomeSection: React.FC<HomeSectionProps> = ({ onOpenOrbit, onNavigat
             initial={{ opacity: 0, y: 14 }}
             animate={{ opacity: 1, y: 0 }}
             transition={{ duration: 0.45, delay: 0.04, ease: [0.22, 1, 0.36, 1] }}
-            className="font-display mt-4 text-[clamp(2.1rem,4.3vw,3.9rem)] leading-[0.98] font-semibold tracking-[-0.03em] text-[var(--text-primary)] uppercase"
+            className="font-display mt-4 text-[clamp(2rem,4.1vw,3.75rem)] leading-[0.98] font-semibold tracking-[-0.03em] text-[var(--text-primary)] uppercase"
           >
             <span className="block">{PROFILE_DATA.heroHeadline[0]}</span>
             <span className="block">
@@ -692,9 +692,9 @@ export const HomeSection: React.FC<HomeSectionProps> = ({ onOpenOrbit, onNavigat
               type="button"
               onClick={() => onNavigate(worksStation)}
               data-testid="home-explore-works"
-              className="group inline-flex min-h-[44px] flex-1 cursor-pointer items-center justify-center gap-2 whitespace-nowrap border border-[var(--solar-bright)] bg-[var(--solar-bright)] px-3.5 py-2.5 text-[11px] font-semibold tracking-[0.16em] text-[var(--on-solar)] uppercase shadow-[0_0_24px_rgba(245,193,92,0.24)] transition-opacity hover:opacity-90 focus:outline-none focus-visible:ring-2 focus-visible:ring-[var(--solar-gold)] focus-visible:ring-offset-2 focus-visible:ring-offset-[var(--bg-primary)] sm:flex-none sm:gap-2.5 sm:px-5 sm:text-xs sm:tracking-[0.2em]"
+              className="group inline-flex min-h-[44px] flex-1 cursor-pointer items-center justify-center gap-2 whitespace-nowrap border border-[var(--solar-bright)] bg-[var(--solar-bright)] px-3.5 py-2.5 text-[11px] font-semibold tracking-[0.14em] text-[var(--on-solar)] uppercase shadow-[0_0_24px_rgba(245,193,92,0.24)] transition-opacity hover:opacity-90 focus:outline-none focus-visible:ring-2 focus-visible:ring-[var(--solar-gold)] focus-visible:ring-offset-2 focus-visible:ring-offset-[var(--bg-primary)] sm:flex-none sm:gap-2.5 sm:px-5 sm:text-xs sm:tracking-[0.18em]"
             >
-              <span>EXPLORE WORKS</span>
+              <span>JELAJAHI KARYA</span>
               <ArrowUpRight
                 aria-hidden="true"
                 className="h-3.5 w-3.5 shrink-0 transition-transform duration-200 group-hover:-translate-y-0.5 group-hover:translate-x-0.5"
@@ -704,9 +704,11 @@ export const HomeSection: React.FC<HomeSectionProps> = ({ onOpenOrbit, onNavigat
             <button
               type="button"
               onClick={onOpenOrbit}
-              className="cosmic-glass font-mono-tech inline-flex min-h-[44px] flex-1 cursor-pointer items-center justify-center whitespace-nowrap border border-[var(--border-strong)] px-3 py-2.5 text-[10px] tracking-[0.16em] text-[var(--text-secondary)] uppercase transition-colors hover:border-[var(--solar-gold)] hover:text-[var(--text-primary)] focus:outline-none focus-visible:ring-2 focus-visible:ring-[var(--solar-gold)] sm:flex-none sm:px-4 sm:text-[11px] sm:tracking-[0.2em]"
+              aria-label="Buka Navigasi Orbit (Pintasan: O)"
+              title="Buka Navigasi Orbit (O)"
+              className="cosmic-glass font-mono-tech inline-flex min-h-[44px] flex-1 cursor-pointer items-center justify-center whitespace-nowrap border border-[var(--border-strong)] px-3 py-2.5 text-[10px] tracking-[0.14em] text-[var(--text-secondary)] uppercase transition-colors hover:border-[var(--solar-gold)] hover:text-[var(--text-primary)] focus:outline-none focus-visible:ring-2 focus-visible:ring-[var(--solar-gold)] sm:flex-none sm:px-4 sm:text-[11px] sm:tracking-[0.18em]"
             >
-              SOLAR DIAL [O]
+              BUKA NAVIGASI
             </button>
           </motion.div>
 
@@ -727,7 +729,7 @@ export const HomeSection: React.FC<HomeSectionProps> = ({ onOpenOrbit, onNavigat
               <span className="absolute inset-y-0 left-0 w-1/6 bg-[var(--solar-gold)]" />
             </span>
             <span className="font-mono-tech text-[10px] tracking-[0.2em] text-[var(--text-secondary)] uppercase">
-              SOLAR MAP ACTIVE
+              PETA ORBIT AKTIF
             </span>
           </motion.div>
         </div>
@@ -740,14 +742,14 @@ export const HomeSection: React.FC<HomeSectionProps> = ({ onOpenOrbit, onNavigat
 
         {/* RIGHT STATION INDEX SHORTCUT (Accessible alternative navigation) */}
         <motion.nav
-          aria-label="Orbital stations quick index"
+          aria-label="Indeks cepat stasiun orbit"
           initial={{ opacity: 0, y: 14 }}
           animate={{ opacity: 1, y: 0 }}
           transition={{ duration: 0.55, delay: 0.18, ease: [0.22, 1, 0.36, 1] }}
           className="hidden lg:col-span-3 lg:flex lg:flex-col lg:items-end lg:self-end lg:pb-6"
         >
           <p className="font-mono-tech mb-3 text-[10px] tracking-[0.26em] text-[var(--text-secondary)] uppercase">
-            06 ORBITAL STATIONS
+            06 STASIUN ORBIT
           </p>
           <ul className="space-y-1.5 text-right">
             {NAV_STATIONS.map((station) => {
@@ -800,17 +802,17 @@ export const HomeSection: React.FC<HomeSectionProps> = ({ onOpenOrbit, onNavigat
             <span className="absolute inset-y-0 left-0 w-1/6 bg-[var(--solar-gold)]" />
           </span>
           <span className="font-mono-tech shrink-0 text-[10px] tracking-[0.2em] text-[var(--text-secondary)] uppercase">
-            SOLAR MAP ACTIVE
+            PETA ORBIT AKTIF
           </span>
         </div>
 
         {/* Desktop (lg+) Telemetry Strip */}
         <span className="font-mono-tech hidden text-[10px] tracking-[0.22em] text-[var(--text-secondary)] uppercase lg:inline">
-          SOLAR NAVIGATION · {PROFILE_DATA.location}
+          NAVIGASI ORBIT · BERANDA
         </span>
 
         <span className="font-mono-tech hidden text-[10px] tracking-[0.22em] text-[var(--text-secondary)] uppercase lg:inline">
-          CLICK SUN · DRAG OR SCROLL WHEEL TO ROTATE · PRESS [O]
+          KLIK MATAHARI · GESER ATAU GULIR UNTUK MEMUTAR · TEKAN [O]
         </span>
       </div>
     </section>

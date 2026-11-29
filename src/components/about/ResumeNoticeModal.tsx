@@ -80,13 +80,14 @@ export const ResumeNoticeModal: React.FC<ResumeNoticeModalProps> = ({
           role="dialog"
           aria-modal="true"
           aria-labelledby="resume-notice-title"
+          aria-describedby="resume-notice-description"
           data-testid="resume-notice-dialog"
           className="fixed inset-0 z-50 flex items-center justify-center bg-[var(--bg-overlay)] px-4 backdrop-blur-md"
         >
           <button
             type="button"
             tabIndex={-1}
-            aria-label="Close resume notice"
+            aria-label="Tutup pemberitahuan Curriculum Vitae"
             onClick={onClose}
             className="absolute inset-0 h-full w-full cursor-default"
           />
@@ -106,13 +107,13 @@ export const ResumeNoticeModal: React.FC<ResumeNoticeModalProps> = ({
                 </span>
                 <div>
                   <p className="font-mono-tech text-[10px] tracking-[0.22em] text-[var(--solar-gold)] uppercase">
-                    RESUME SLOT
+                    CURRICULUM VITAE
                   </p>
                   <h2
                     id="resume-notice-title"
                     className="font-display text-lg font-semibold text-[var(--text-primary)]"
                   >
-                    Curriculum Vitae Pending
+                    Curriculum Vitae Belum Tersedia
                   </h2>
                 </div>
               </div>
@@ -121,20 +122,29 @@ export const ResumeNoticeModal: React.FC<ResumeNoticeModalProps> = ({
                 ref={closeBtnRef}
                 type="button"
                 onClick={onClose}
-                aria-label="Close dialog"
+                aria-label="Tutup dialog"
+                title="Tutup (Esc)"
                 className="flex h-9 w-9 cursor-pointer items-center justify-center rounded-full border border-[var(--border-subtle)] text-[var(--text-secondary)] transition-colors hover:border-[var(--solar-gold)] hover:text-[var(--text-primary)] focus:outline-none focus-visible:ring-2 focus-visible:ring-[var(--solar-gold)]"
               >
                 <X aria-hidden="true" className="h-4 w-4" />
               </button>
             </div>
 
-            <p className="mt-4 text-sm leading-relaxed text-[var(--text-secondary)]">
-              A verified PDF resume for <span className="font-medium text-[var(--text-primary)]">{ownerName}</span>{' '}
-              has not been attached yet. Connect your document in{' '}
+            <p
+              id="resume-notice-description"
+              className="mt-4 text-sm leading-relaxed text-[var(--text-secondary)]"
+            >
+              Dokumen Curriculum Vitae resmi untuk{' '}
+              <span className="font-medium text-[var(--text-primary)]">{ownerName}</span> belum
+              dilampirkan saat ini. Anda dapat menautkan berkas PDF melalui{' '}
               <code className="font-mono-tech rounded bg-[var(--bg-surface)] px-1.5 py-0.5 text-xs text-[var(--solar-gold)]">
                 src/data/profile.ts
               </code>{' '}
-              via <code className="font-mono-tech text-xs text-[var(--text-primary)]">aboutExplorer.resumeUrl</code>.
+              pada{' '}
+              <code className="font-mono-tech text-xs text-[var(--text-primary)]">
+                aboutExplorer.resumeUrl
+              </code>
+              , atau menghubungi langsung melalui halaman Kontak.
             </p>
 
             <div className="mt-6 flex flex-wrap items-center justify-end gap-2.5">
@@ -143,7 +153,7 @@ export const ResumeNoticeModal: React.FC<ResumeNoticeModalProps> = ({
                 onClick={onClose}
                 className="font-mono-tech min-h-[42px] cursor-pointer rounded-sm border border-[var(--border-strong)] px-4 py-2 text-[11px] tracking-[0.18em] text-[var(--text-secondary)] uppercase transition-colors hover:border-[var(--solar-gold)] hover:text-[var(--text-primary)] focus:outline-none focus-visible:ring-2 focus-visible:ring-[var(--solar-gold)]"
               >
-                CLOSE
+                TUTUP
               </button>
               <button
                 type="button"
@@ -151,10 +161,10 @@ export const ResumeNoticeModal: React.FC<ResumeNoticeModalProps> = ({
                   onClose();
                   onGoToContact();
                 }}
-                className="font-mono-tech inline-flex min-h-[42px] cursor-pointer items-center gap-2 rounded-sm border border-[var(--solar-bright)] bg-[var(--solar-bright)] px-4 py-2 text-[11px] font-semibold tracking-[0.18em] text-[var(--on-solar)] uppercase transition-opacity hover:opacity-90 focus:outline-none focus-visible:ring-2 focus-visible:ring-[var(--solar-gold)]"
+                className="font-mono-tech inline-flex min-h-[42px] cursor-pointer items-center gap-2 rounded-sm border border-[var(--solar-bright)] bg-[var(--solar-bright)] px-4 py-2 text-[11px] font-semibold tracking-[0.16em] text-[var(--on-solar)] uppercase transition-opacity hover:opacity-90 focus:outline-none focus-visible:ring-2 focus-visible:ring-[var(--solar-gold)]"
               >
                 <Mail aria-hidden="true" className="h-3.5 w-3.5" />
-                <span>REQUEST VIA CONTACT</span>
+                <span>HUBUNGI VIA KONTAK</span>
               </button>
             </div>
           </motion.div>

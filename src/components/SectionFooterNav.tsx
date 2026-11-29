@@ -22,7 +22,7 @@ export const SectionFooterNav: React.FC<SectionFooterNavProps> = ({
       <div className="hairline-t flex flex-col items-start justify-between gap-6 pt-10 sm:flex-row sm:items-end">
         <div>
           <p className="font-mono-tech text-[10px] tracking-[0.24em] text-[var(--text-muted)] uppercase">
-            NEXT ORBITAL STATION · {nextStation.coordinates}
+            STASIUN ORBIT BERIKUTNYA · {nextStation.coordinates}
           </p>
           <button
             type="button"
@@ -46,9 +46,9 @@ export const SectionFooterNav: React.FC<SectionFooterNavProps> = ({
         <button
           type="button"
           onClick={onOpenOrbit}
-          className="font-mono-tech cursor-pointer rounded-sm border-b border-[var(--border-strong)] pb-1 text-[11px] tracking-[0.22em] text-[var(--text-secondary)] uppercase transition-colors hover:border-[var(--solar-gold)] hover:text-[var(--solar-gold)] focus:outline-none focus-visible:ring-2 focus-visible:ring-[var(--solar-gold)]"
+          className="font-mono-tech cursor-pointer rounded-sm border-b border-[var(--border-strong)] pb-1 text-[11px] tracking-[0.2em] text-[var(--text-secondary)] uppercase transition-colors hover:border-[var(--solar-gold)] hover:text-[var(--solar-gold)] focus:outline-none focus-visible:ring-2 focus-visible:ring-[var(--solar-gold)]"
         >
-          OR ROTATE SOLAR DIAL [O]
+          ATAU PUTAR NAVIGASI ORBIT [O]
         </button>
       </div>
     </footer>

@@ -41,9 +41,9 @@ export const ExplorerPortrait: React.FC<ExplorerPortraitProps> = ({
       initial={{ opacity: 0, y: 18, scale: 0.985 }}
       animate={{ opacity: 1, y: 0, scale: 1 }}
       transition={{ duration: 0.65, delay: 0.08, ease: [0.22, 1, 0.36, 1] }}
-      className="relative mx-auto flex w-full max-w-[300px] flex-col items-center sm:max-w-[360px] lg:max-w-[405px] xl:max-w-[465px]"
+      className="relative mx-auto flex w-full max-w-[310px] flex-col items-center sm:max-w-[375px] lg:max-w-[430px] xl:max-w-[490px]"
     >
-      <div className="relative aspect-[4/4.45] w-full select-none">
+      <div className="relative aspect-[4/4.2] w-full select-none">
         {/* 1. Ambient Radial Backlight Glow Behind Portrait & Orbital Ring */}
         <div
           aria-hidden="true"
@@ -176,24 +176,34 @@ export const ExplorerPortrait: React.FC<ExplorerPortraitProps> = ({
           </g>
         </svg>
 
-        {/* 3. Foreground Half-Body Portrait Stage (Real Photo OR Bespoke Faceless Formal Placeholder) */}
+        {/* 3. Foreground Half-Body Portrait Stage (Transparent PNG OR Bespoke Faceless Formal Placeholder) */}
         <div
-          className="relative z-10 flex h-full w-full items-end justify-center overflow-hidden"
+          className="relative z-10 flex h-full w-full items-end justify-center overflow-hidden bg-transparent"
           style={{
-            maskImage:
-              'linear-gradient(to bottom, black 0%, black 88%, rgba(0,0,0,0.72) 95%, transparent 100%)',
-            WebkitMaskImage:
-              'linear-gradient(to bottom, black 0%, black 88%, rgba(0,0,0,0.72) 95%, transparent 100%)',
+            maskImage: showPhoto
+              ? 'linear-gradient(to bottom, black 0%, black 93%, rgba(0,0,0,0.78) 97%, transparent 100%)'
+              : 'linear-gradient(to bottom, black 0%, black 88%, rgba(0,0,0,0.72) 95%, transparent 100%)',
+            WebkitMaskImage: showPhoto
+              ? 'linear-gradient(to bottom, black 0%, black 93%, rgba(0,0,0,0.78) 97%, transparent 100%)'
+              : 'linear-gradient(to bottom, black 0%, black 88%, rgba(0,0,0,0.72) 95%, transparent 100%)',
           }}
         >
           {showPhoto ? (
             <img
               src={resolveAssetUrl(imageUrl!)}
               alt={alt}
+              width={1024}
+              height={973}
               loading="eager"
               decoding="async"
+              fetchPriority="high"
+              data-testid="explorer-portrait-image"
               onError={() => setImgError(true)}
-              className="h-[96%] w-[88%] object-contain object-bottom drop-shadow-[0_22px_36px_rgba(4,8,20,0.68)]"
+              className={`h-[95%] w-full bg-transparent object-contain object-bottom transition-[filter] duration-500 ${
+                isDark
+                  ? 'drop-shadow-[0_18px_36px_rgba(2,5,16,0.72)]'
+                  : 'drop-shadow-[0_14px_26px_rgba(14,27,45,0.18)]'
+              }`}
             />
           ) : (
             <FormalSuitPlaceholder isDark={isDark} ownerName={ownerName} />
@@ -205,7 +215,7 @@ export const ExplorerPortrait: React.FC<ExplorerPortraitProps> = ({
       <figcaption className="sr-only">
         {showPhoto
           ? alt
-          : `${ownerName} — Dedicated formal half-body personal portrait placeholder. Replace PROFILE_DATA.portrait.imageUrl in src/data/profile.ts with your real photograph.`}
+          : `${ownerName} — Area placeholder potret personal setengah badan berjas formal. Ganti PROFILE_DATA.portrait.imageUrl di src/data/profile.ts saat foto asli tersedia.`}
       </figcaption>
     </motion.figure>
   );
@@ -225,7 +235,7 @@ const FormalSuitPlaceholder: React.FC<{ isDark: boolean; ownerName: string }> = 
     <svg
       viewBox="0 0 420 470"
       role="img"
-      aria-label={`Personal portrait placeholder for ${ownerName} in navy formal suit and white shirt`}
+      aria-label={`Placeholder potret personal ${ownerName} mengenakan jas formal biru gelap dan kemeja putih`}
       data-testid="explorer-portrait-placeholder"
       className={`h-[97%] w-full overflow-visible ${
         isDark

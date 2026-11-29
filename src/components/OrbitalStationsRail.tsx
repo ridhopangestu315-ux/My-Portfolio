@@ -20,14 +20,14 @@ export const OrbitalStationsRail: React.FC<OrbitalStationsRailProps> = ({
 }) => {
   return (
     <motion.nav
-      aria-label="Orbital stations quick index"
+      aria-label="Indeks cepat stasiun orbit"
       initial={{ opacity: 0, x: 10 }}
       animate={{ opacity: 1, x: 0 }}
       transition={{ duration: 0.5, delay: 0.16, ease: [0.22, 1, 0.36, 1] }}
       className={`hidden flex-col items-end lg:flex ${className}`}
     >
       <p className="font-mono-tech mb-3 text-[10px] tracking-[0.26em] text-[var(--text-secondary)] uppercase">
-        06 ORBITAL STATIONS
+        06 STASIUN ORBIT
       </p>
       <ul className="space-y-1.5 text-right">
         {NAV_STATIONS.map((station) => {
