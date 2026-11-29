@@ -283,6 +283,62 @@ export function computeSolarViewportGeometry(width: number, height: number): Vie
   };
 }
 
+export interface LunarOrbitConfig {
+  id: 'moon';
+  name: string;
+  src: string;
+  testId: string;
+  /** Local semi-major axis around Earth on Desktop (px) */
+  rxDesktop: number;
+  /** Local semi-minor axis around Earth on Desktop (px) */
+  ryDesktop: number;
+  /** Subtle perspective tilt of lunar orbital plane (degrees) */
+  tiltDeg: number;
+  /** Visual orbital period around Earth in seconds (shorter than Earth's 94s solar orbit) */
+  periodSeconds: number;
+  /** Initial orbital angle around Earth at t=0 (degrees) */
+  initialAngleDeg: number;
+  /** Gentle lunar surface axial rotation duration */
+  axialSpinDuration: string;
+  sizeClass: string;
+  fallbackGradient: string;
+  rimColor: string;
+}
+
+/**
+ * Natural satellite of Earth (Bulan) — nested heliocentric-geocentric orbit.
+ * Moves strictly around Earth's local center while Earth orbits the Sun.
+ */
+export const EARTH_MOON_CONFIG: LunarOrbitConfig = {
+  id: 'moon',
+  name: 'Bulan',
+  src: '/assets/moon.jpg',
+  testId: 'planet-earth-moon',
+  rxDesktop: 48,
+  ryDesktop: 26,
+  tiltDeg: -14,
+  periodSeconds: 14,
+  initialAngleDeg: 38,
+  axialSpinDuration: '68s',
+  sizeClass: 'h-3 w-3 sm:h-3.5 sm:w-3.5 lg:h-4 lg:w-4 xl:h-[17px] xl:w-[17px]',
+  fallbackGradient:
+    'radial-gradient(circle at 38% 36%, #e3e4e8 0%, #b1b4bc 42%, #747882 76%, #31343b 100%)',
+  rimColor: 'rgba(238, 240, 246, 0.42)',
+};
+
+export function computeLunarOrbitRadii(width: number): { rx: number; ry: number } {
+  if (width >= 1280) {
+    return { rx: EARTH_MOON_CONFIG.rxDesktop, ry: EARTH_MOON_CONFIG.ryDesktop };
+  }
+  if (width >= 1024) {
+    return { rx: 43, ry: 23 };
+  }
+  if (width >= 768) {
+    return { rx: 36, ry: 20 };
+  }
+  return { rx: 28, ry: 16 };
+}
+
 /**
  * Computes exact 2D point on a tilted ellipse around (cx, cy) for angle in radians.
  */

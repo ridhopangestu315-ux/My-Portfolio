@@ -728,7 +728,7 @@ export const OrbitNavigation: React.FC<OrbitNavigationProps> = ({
             transition={{ duration: 0.42, ease: [0.22, 1, 0.36, 1] }}
             className={
               isHome
-                ? 'fixed bottom-[10.5vh] left-1/2 z-30 -translate-x-1/2 lg:bottom-auto lg:top-1/2 lg:-translate-y-1/2'
+                ? 'fixed bottom-[10.5vh] left-1/2 z-20 -translate-x-1/2 lg:bottom-auto lg:top-1/2 lg:-translate-y-1/2'
                 : 'fixed bottom-6 left-1/2 z-40 -translate-x-1/2'
             }
           >

@@ -1,12 +1,15 @@
 import React, { useEffect, useMemo, useRef, useState } from 'react';
+import { createPortal } from 'react-dom';
 import { motion } from 'framer-motion';
 import { ArrowUpRight } from 'lucide-react';
 import { useTheme } from '../context/ThemeContext';
 import { NAV_STATIONS } from '../data/navigation';
 import { PROFILE_DATA } from '../data/profile';
 import {
+  EARTH_MOON_CONFIG,
   SOLAR_PLANETS,
   SolarPlanetConfig,
+  computeLunarOrbitRadii,
   computeOrbitPoint,
   computeSolarViewportGeometry,
 } from '../data/solarOrbits';
@@ -185,6 +188,64 @@ const OrbitingPlanetVisual: React.FC<{
   );
 };
 
+/**
+ * Earth's natural satellite (Bulan) rendered inside Earth's local orbital frame with:
+ * - Natural cratered grey lunar texture + gradient fallback
+ * - Real-time heliocentric Sun-facing illumination (realistic day/night lunar shading, zero excess glow)
+ * - Subtle axial surface rotation respecting prefers-reduced-motion
+ */
+const OrbitingMoonVisual: React.FC<{
+  isDark: boolean;
+  rimRef: (el: HTMLSpanElement | null) => void;
+}> = ({ isDark, rimRef }) => {
+  const [failed, setFailed] = useState(false);
+
+  return (
+    <div
+      data-testid={EARTH_MOON_CONFIG.testId}
+      className={`relative overflow-hidden rounded-full ${EARTH_MOON_CONFIG.sizeClass}`}
+      style={{
+        background: EARTH_MOON_CONFIG.fallbackGradient,
+        boxShadow: isDark
+          ? '0 4px 10px rgba(0, 0, 0, 0.65)'
+          : '0 3px 8px rgba(14, 27, 45, 0.22)',
+      }}
+    >
+      {!failed && (
+        <div
+          className="animate-planet-spin h-full w-full"
+          style={
+            {
+              '--planet-spin-duration': EARTH_MOON_CONFIG.axialSpinDuration,
+            } as React.CSSProperties
+          }
+        >
+          <img
+            src={resolveAssetUrl(EARTH_MOON_CONFIG.src)}
+            alt=""
+            loading="lazy"
+            decoding="async"
+            onError={() => setFailed(true)}
+            className="h-full w-full scale-[1.18] object-cover"
+          />
+        </div>
+      )}
+
+      {/* Real-time Sun-facing lunar day/night shading (no artificial glow) */}
+      <span
+        ref={rimRef}
+        aria-hidden="true"
+        className="pointer-events-none absolute inset-0 rounded-full will-change-transform"
+        style={{
+          background: isDark
+            ? `linear-gradient(90deg, ${EARTH_MOON_CONFIG.rimColor} 0%, transparent 40%, rgba(5, 8, 20, 0.78) 84%, rgba(3, 5, 14, 0.94) 100%)`
+            : `linear-gradient(90deg, ${EARTH_MOON_CONFIG.rimColor} 0%, transparent 46%, rgba(14, 27, 45, 0.56) 92%)`,
+        }}
+      />
+    </div>
+  );
+};
+
 export const HomeSection: React.FC<HomeSectionProps> = ({ onOpenOrbit, onNavigate }) => {
   const { theme } = useTheme();
   const isDark = theme === 'dark';
@@ -195,11 +256,17 @@ export const HomeSection: React.FC<HomeSectionProps> = ({ onOpenOrbit, onNavigat
     height: typeof window !== 'undefined' ? window.innerHeight : 900,
   }));
 
-  // Direct DOM refs for zero-React-re-render 60fps orbital kinematics
+  // Direct DOM refs for zero-React-re-render 60fps orbital kinematics & root-level depth sorting
   const planetNodeRefs = useRef<Record<string, HTMLDivElement | null>>({});
   const planetRimRefs = useRef<Record<string, HTMLSpanElement | null>>({});
-  const parallaxStageRef = useRef<HTMLDivElement | null>(null);
+  const moonNodeRef = useRef<HTMLDivElement | null>(null);
+  const moonRimRef = useRef<HTMLSpanElement | null>(null);
+  const orbitRingsRef = useRef<SVGSVGElement | null>(null);
   const issParallaxRef = useRef<HTMLDivElement | null>(null);
+  // Smoothed desktop pointer parallax offset integrated directly into orbital coordinates
+  // (avoids creating a transform stacking context that would trap planets behind the Sun)
+  const parallaxTargetRef = useRef<{ x: number; y: number }>({ x: 0, y: 0 });
+  const parallaxCurrentRef = useRef<{ x: number; y: number }>({ x: 0, y: 0 });
 
   // Sync viewport dimensions cleanly on resize
   useEffect(() => {
@@ -213,6 +280,11 @@ export const HomeSection: React.FC<HomeSectionProps> = ({ onOpenOrbit, onNavigat
   const orbitGeometry = useMemo(
     () => computeSolarViewportGeometry(viewport.width, viewport.height),
     [viewport.width, viewport.height]
+  );
+
+  const lunarRadii = useMemo(
+    () => computeLunarOrbitRadii(viewport.width),
+    [viewport.width]
   );
 
   // Heliocentric 8-Planet Elliptical Orbital Engine:
@@ -233,6 +305,21 @@ export const HomeSection: React.FC<HomeSectionProps> = ({ onOpenOrbit, onNavigat
     const applyOrbitsAtTime = (simSec: number) => {
       const { cx, cy, scaleX, scaleY, isDesktop } = orbitGeometry;
 
+      // Smoothly ease pointer parallax without creating a parent stacking context on planets
+      const targetP = parallaxTargetRef.current;
+      const curP = parallaxCurrentRef.current;
+      curP.x += (targetP.x - curP.x) * 0.08;
+      curP.y += (targetP.y - curP.y) * 0.08;
+      const stageOffsetX = curP.x * -0.45;
+      const stageOffsetY = curP.y * -0.35;
+
+      if (orbitRingsRef.current) {
+        orbitRingsRef.current.style.transform = `translate3d(${stageOffsetX.toFixed(2)}px, ${stageOffsetY.toFixed(2)}px, 0px)`;
+      }
+      if (issParallaxRef.current) {
+        issParallaxRef.current.style.transform = `translate3d(${(curP.x * -0.75).toFixed(2)}px, ${(curP.y * -0.55).toFixed(2)}px, 0px)`;
+      }
+
       for (let i = 0; i < SOLAR_PLANETS.length; i += 1) {
         const planet = SOLAR_PLANETS[i];
         const node = planetNodeRefs.current[planet.id];
@@ -246,28 +333,74 @@ export const HomeSection: React.FC<HomeSectionProps> = ({ onOpenOrbit, onNavigat
         const angleRad = (planet.initialAngleDeg * Math.PI) / 180 - angularSpeedRad * simSec;
 
         const { x, y, depthFactor } = computeOrbitPoint(cx, cy, rx, ry, planet.tiltDeg, angleRad);
+        const renderX = x + stageOffsetX;
+        const renderY = y + stageOffsetY;
 
         // Subtle 3D perspective depth scaling (slightly smaller on far arc behind Sun, fuller in front)
         const perspectiveScale = 1 + depthFactor * 0.065;
         const opacity = computeEditorialSafeOpacity(
-          x,
-          y,
+          renderX,
+          renderY,
           viewport.width,
           viewport.height,
           isDesktop,
           planet.baseOpacity
         );
 
-        node.style.transform = `translate3d(${x.toFixed(2)}px, ${y.toFixed(2)}px, 0px) translate(-50%, -50%) scale(${perspectiveScale.toFixed(4)})`;
+        // Dynamic Front/Back Orbital Depth Sorting relative to the Central Sun (z-20):
+        // - Back arc (depthFactor < 0, upper ellipse): z-index 10..14 (occluded naturally behind Sun)
+        // - Front arc (depthFactor >= 0, lower ellipse): z-index 22..27 (transits visibly in front of Sun, always behind UI z-30)
+        // Transitions occur strictly at left/right orbital extremes (depthFactor === 0), far from the Sun disc -> zero flicker.
+        const isFront = depthFactor >= 0;
+        const dynamicZ = isFront
+          ? Math.round(22 + depthFactor * 5)
+          : Math.round(14 + depthFactor * 4);
+
+        node.style.transform = `translate3d(${renderX.toFixed(2)}px, ${renderY.toFixed(2)}px, 0px) translate(-50%, -50%) scale(${perspectiveScale.toFixed(4)})`;
         node.style.opacity = String(opacity);
-        // Subtle depth layering: foreground near-side planets pass visually in front of far-side ones
-        node.style.zIndex = String(Math.round(20 + depthFactor * 8));
+        node.style.zIndex = String(dynamicZ);
+        node.dataset.depthLayer = isFront ? 'front' : 'back';
 
         // Orient planetary day/night terminator dynamically toward the central Sun
         const rimEl = planetRimRefs.current[planet.id];
         if (rimEl) {
           const sunAngleDeg = (Math.atan2(cy - y, cx - x) * 180) / Math.PI + 180;
           rimEl.style.transform = `rotate(${sunAngleDeg.toFixed(1)}deg)`;
+        }
+
+        // Nested Lunar Orbit around Earth's local center (follows Earth continuously)
+        if (planet.id === 'earth' && moonNodeRef.current) {
+          const moonAngularSpeed = (Math.PI * 2) / EARTH_MOON_CONFIG.periodSeconds;
+          const moonAngleRad =
+            (EARTH_MOON_CONFIG.initialAngleDeg * Math.PI) / 180 - moonAngularSpeed * simSec;
+
+          const {
+            x: lx,
+            y: ly,
+            depthFactor: moonDepth,
+          } = computeOrbitPoint(
+            0,
+            0,
+            lunarRadii.rx,
+            lunarRadii.ry,
+            EARTH_MOON_CONFIG.tiltDeg,
+            moonAngleRad
+          );
+
+          const moonScale = 1 + moonDepth * 0.1;
+          moonNodeRef.current.style.transform = `translate3d(${lx.toFixed(2)}px, ${ly.toFixed(2)}px, 0px) translate(-50%, -50%) scale(${moonScale.toFixed(4)})`;
+          // Authentic 3D pass: behind Earth (z=0) on far arc, in front of Earth (z=20) on near arc
+          moonNodeRef.current.style.zIndex = moonDepth < 0 ? '0' : '20';
+          moonNodeRef.current.dataset.depthLayer = moonDepth >= 0 ? 'front' : 'back';
+
+          // Compute Moon's real-time heliocentric lighting direction from the central Sun
+          if (moonRimRef.current) {
+            const moonWorldX = x + lx * perspectiveScale;
+            const moonWorldY = y + ly * perspectiveScale;
+            const moonSunAngleDeg =
+              (Math.atan2(cy - moonWorldY, cx - moonWorldX) * 180) / Math.PI + 180;
+            moonRimRef.current.style.transform = `rotate(${moonSunAngleDeg.toFixed(1)}deg)`;
+          }
         }
       }
     };
@@ -318,35 +451,23 @@ export const HomeSection: React.FC<HomeSectionProps> = ({ onOpenOrbit, onNavigat
       mediaQuery?.removeEventListener('change', syncMotionState);
       document.removeEventListener('visibilitychange', handleVisibilityChange);
     };
-  }, [orbitGeometry, viewport.width, viewport.height]);
+  }, [orbitGeometry, lunarRadii, viewport.width, viewport.height]);
 
-  // Subtle one-shot rAF-coalesced desktop pointer parallax (0 continuous loops, disabled on reduced-motion)
+  // Subtle desktop pointer parallax target (smoothed inside the main rAF loop; disabled on reduced-motion)
   useEffect(() => {
     const mediaQuery =
       typeof window !== 'undefined' && typeof window.matchMedia === 'function'
         ? window.matchMedia('(prefers-reduced-motion: reduce)')
         : null;
 
-    let rafId: number | null = null;
-    let pendingX = 0;
-    let pendingY = 0;
-
     const resetParallax = () => {
-      if (parallaxStageRef.current) {
-        parallaxStageRef.current.style.transform = 'translate3d(0px, 0px, 0px)';
+      parallaxTargetRef.current = { x: 0, y: 0 };
+      parallaxCurrentRef.current = { x: 0, y: 0 };
+      if (orbitRingsRef.current) {
+        orbitRingsRef.current.style.transform = 'translate3d(0px, 0px, 0px)';
       }
       if (issParallaxRef.current) {
         issParallaxRef.current.style.transform = 'translate3d(0px, 0px, 0px)';
-      }
-    };
-
-    const applyTransform = () => {
-      rafId = null;
-      if (parallaxStageRef.current) {
-        parallaxStageRef.current.style.transform = `translate3d(${(pendingX * -0.45).toFixed(2)}px, ${(pendingY * -0.35).toFixed(2)}px, 0px)`;
-      }
-      if (issParallaxRef.current) {
-        issParallaxRef.current.style.transform = `translate3d(${(pendingX * -0.75).toFixed(2)}px, ${(pendingY * -0.55).toFixed(2)}px, 0px)`;
       }
     };
 
@@ -354,20 +475,12 @@ export const HomeSection: React.FC<HomeSectionProps> = ({ onOpenOrbit, onNavigat
       if (window.innerWidth < 1024) return;
       const nx = (e.clientX / window.innerWidth - 0.5) * 2;
       const ny = (e.clientY / window.innerHeight - 0.5) * 2;
-      pendingX = nx * 9;
-      pendingY = ny * 7;
-      if (rafId === null) {
-        rafId = window.requestAnimationFrame(applyTransform);
-      }
+      parallaxTargetRef.current = { x: nx * 9, y: ny * 7 };
     };
 
     const syncListener = () => {
       if (mediaQuery?.matches) {
         window.removeEventListener('pointermove', handlePointerMove);
-        if (rafId !== null) {
-          window.cancelAnimationFrame(rafId);
-          rafId = null;
-        }
         resetParallax();
       } else {
         window.addEventListener('pointermove', handlePointerMove, { passive: true });
@@ -380,120 +493,167 @@ export const HomeSection: React.FC<HomeSectionProps> = ({ onOpenOrbit, onNavigat
     return () => {
       window.removeEventListener('pointermove', handlePointerMove);
       mediaQuery?.removeEventListener('change', syncListener);
-      if (rafId !== null) {
-        window.cancelAnimationFrame(rafId);
-      }
     };
   }, []);
 
   const worksStation = NAV_STATIONS.find((s) => s.id === 'works')!;
   const { cx, cy, scaleX, scaleY, isDesktop } = orbitGeometry;
 
+  // Root-level portal stage using `display: contents` so NO wrapper creates a stacking context
+  // (Chromium implicitly creates a stacking context on `position: fixed`, which would trap child z-indices).
+  // True root stacking order: Orbit Rings (z-5) < Back Planets (z-10..14) < ISS (z-15) < Fixed Sun (z-20) < Front Planets (z-22..27) < Foreground UI & Header (z-30) < Radial Overlay (z-50)
+  const solarSystemStage = (
+    <div
+      aria-hidden="true"
+      data-testid="floating-planets-stage"
+      className="contents"
+    >
+      {/* LAYER 1 (z-[5]): Visible Elliptical Orbital Rings — strictly behind all planets & Sun */}
+      <svg
+        ref={orbitRingsRef}
+        data-testid={isDesktop ? 'orbital-rings-desktop' : 'orbital-rings-responsive'}
+        viewBox={`0 0 ${viewport.width} ${viewport.height}`}
+        width={viewport.width}
+        height={viewport.height}
+        className="pointer-events-none fixed inset-0 z-[5] h-full w-full will-change-transform"
+      >
+        {/* Subtle inner solar sanctuary ring on desktop */}
+        {isDesktop && (
+          <circle
+            cx={cx}
+            cy={cy}
+            r={132 * scaleX}
+            fill="none"
+            stroke="var(--orbit-track-warm)"
+            strokeWidth="0.95"
+            opacity="0.58"
+          />
+        )}
+
+        {SOLAR_PLANETS.map((planet) => (
+          <ellipse
+            key={planet.id}
+            cx={cx}
+            cy={cy}
+            rx={planet.rx * scaleX}
+            ry={planet.ry * scaleY}
+            fill="none"
+            stroke={`var(${planet.trackStrokeVar})`}
+            strokeWidth={planet.trackStrokeWidth}
+            strokeDasharray={planet.trackDashArray}
+            transform={`rotate(${planet.tiltDeg} ${cx} ${cy})`}
+          />
+        ))}
+      </svg>
+
+      {/* LAYER 2 & 4 (dynamic z-index 10..14 back / 22..27 front): All 8 Orbiting Planets + Nested Lunar System */}
+      {SOLAR_PLANETS.map((planet) => {
+        const isEarth = planet.id === 'earth';
+        const lunarBoxW = Math.ceil(lunarRadii.rx * 2 + 24);
+        const lunarBoxH = Math.ceil(lunarRadii.ry * 2 + 24);
+
+        return (
+          <div
+            key={planet.id}
+            ref={(el) => {
+              planetNodeRefs.current[planet.id] = el;
+            }}
+            data-planet-id={planet.id}
+            className="pointer-events-none fixed left-0 top-0 will-change-transform"
+          >
+            {isEarth && (
+              <>
+                {/* Delicate Nested Lunar Orbit Track centered strictly on Earth (moves with Earth) */}
+                <svg
+                  data-testid="lunar-orbit-track"
+                  viewBox={`${-lunarBoxW / 2} ${-lunarBoxH / 2} ${lunarBoxW} ${lunarBoxH}`}
+                  width={lunarBoxW}
+                  height={lunarBoxH}
+                  aria-hidden="true"
+                  className="pointer-events-none absolute left-1/2 top-1/2 z-[1] -translate-x-1/2 -translate-y-1/2 overflow-visible"
+                >
+                  <ellipse
+                    cx="0"
+                    cy="0"
+                    rx={lunarRadii.rx}
+                    ry={lunarRadii.ry}
+                    fill="none"
+                    stroke="var(--orbit-track-soft)"
+                    strokeWidth="0.85"
+                    strokeDasharray="2 4.5"
+                    opacity={isDark ? '0.72' : '0.76'}
+                    transform={`rotate(${EARTH_MOON_CONFIG.tiltDeg})`}
+                  />
+                </svg>
+
+                {/* Natural Satellite: Bulan orbiting Earth's local center */}
+                <div
+                  ref={moonNodeRef}
+                  data-satellite-id="moon"
+                  className="pointer-events-none absolute left-1/2 top-1/2 will-change-transform"
+                >
+                  <OrbitingMoonVisual
+                    isDark={isDark}
+                    rimRef={(el) => {
+                      moonRimRef.current = el;
+                    }}
+                  />
+                </div>
+              </>
+            )}
+
+            <div className={isEarth ? 'relative z-10' : undefined}>
+              <OrbitingPlanetVisual
+                planet={planet}
+                isDark={isDark}
+                rimRef={(el) => {
+                  planetRimRefs.current[planet.id] = el;
+                }}
+              />
+            </div>
+          </div>
+        );
+      })}
+
+      {/* Authentic NASA ISS Satellite — preserved in approved upper-right exploration position */}
+      <div
+        ref={issParallaxRef}
+        className="pointer-events-none fixed right-[4%] top-[14%] z-[15] hidden w-24 will-change-transform md:block lg:right-[5%] lg:top-[15%] lg:w-32 xl:w-36"
+      >
+        <div className="animate-satellite-drift relative">
+          {!satFailed ? (
+            <img
+              src={resolveAssetUrl('/assets/satellite.png')}
+              alt=""
+              loading="lazy"
+              decoding="async"
+              onError={() => setSatFailed(true)}
+              className={`h-auto w-full select-none transition-all duration-700 ${
+                isDark
+                  ? 'opacity-82 drop-shadow-[0_10px_24px_rgba(0,0,0,0.75)]'
+                  : 'opacity-78 drop-shadow-[0_8px_18px_rgba(17,22,41,0.25)]'
+              }`}
+            />
+          ) : (
+            <div className="h-20 w-36 rounded-full border border-[var(--solar-line)] opacity-25" />
+          )}
+        </div>
+      </div>
+    </div>
+  );
+
   return (
     <section
       aria-label="Beranda — Navigasi Orbit"
-      className="relative flex min-h-[100dvh] w-full flex-col justify-between overflow-hidden px-5 pb-5 pt-[74px] sm:px-9 sm:pb-7 sm:pt-24 lg:px-12 lg:pb-8"
+      className="pointer-events-none relative flex min-h-[100dvh] w-full flex-col justify-between overflow-hidden px-5 pb-5 pt-[74px] sm:px-9 sm:pb-7 sm:pt-24 lg:px-12 lg:pb-8"
     >
-      {/* LIVING HELIOCENTRIC SOLAR SYSTEM STAGE (8 Elliptical Orbits + 8 Continuously Orbiting Planets + ISS) */}
-      <div
-        aria-hidden="true"
-        data-testid="floating-planets-stage"
-        className="pointer-events-none fixed inset-0 z-0 overflow-hidden"
-      >
-        <div
-          ref={parallaxStageRef}
-          className="absolute inset-0 transition-transform duration-700 ease-out motion-reduce:transition-none"
-        >
-          {/* VISIBLE ELLIPTICAL ORBITAL RINGS — Mathematically synchronized with all 8 planets around fixed Sun (cx, cy) */}
-          <svg
-            data-testid={isDesktop ? 'orbital-rings-desktop' : 'orbital-rings-responsive'}
-            viewBox={`0 0 ${viewport.width} ${viewport.height}`}
-            width={viewport.width}
-            height={viewport.height}
-            className="absolute inset-0 z-0 h-full w-full"
-          >
-            {/* Subtle inner solar sanctuary ring on desktop */}
-            {isDesktop && (
-              <circle
-                cx={cx}
-                cy={cy}
-                r={132 * scaleX}
-                fill="none"
-                stroke="var(--orbit-track-warm)"
-                strokeWidth="0.95"
-                opacity="0.58"
-              />
-            )}
+      {/* Portal the Solar System Stage to document.body so front/back planets sort accurately around the Fixed Sun (z-20) */}
+      {typeof document !== 'undefined' ? createPortal(solarSystemStage, document.body) : null}
 
-            {SOLAR_PLANETS.map((planet) => (
-              <ellipse
-                key={planet.id}
-                cx={cx}
-                cy={cy}
-                rx={planet.rx * scaleX}
-                ry={planet.ry * scaleY}
-                fill="none"
-                stroke={`var(${planet.trackStrokeVar})`}
-                strokeWidth={planet.trackStrokeWidth}
-                strokeDasharray={planet.trackDashArray}
-                transform={`rotate(${planet.tiltDeg} ${cx} ${cy})`}
-              />
-            ))}
-          </svg>
-
-          {/* ALL 8 ORBITING PLANETS (Merkurius → Neptunus) */}
-          <div className="absolute inset-0 z-10">
-            {SOLAR_PLANETS.map((planet) => (
-              <div
-                key={planet.id}
-                ref={(el) => {
-                  planetNodeRefs.current[planet.id] = el;
-                }}
-                data-planet-id={planet.id}
-                className="pointer-events-none absolute left-0 top-0 will-change-transform"
-              >
-                <OrbitingPlanetVisual
-                  planet={planet}
-                  isDark={isDark}
-                  rimRef={(el) => {
-                    planetRimRefs.current[planet.id] = el;
-                  }}
-                />
-              </div>
-            ))}
-          </div>
-        </div>
-
-        {/* Authentic NASA ISS Satellite — preserved in approved upper-right exploration position */}
-        <div
-          ref={issParallaxRef}
-          className="absolute right-[4%] top-[14%] z-20 hidden w-24 transition-transform duration-700 ease-out motion-reduce:transition-none md:block lg:right-[5%] lg:top-[15%] lg:w-32 xl:w-36"
-        >
-          <div className="animate-satellite-drift relative">
-            {!satFailed ? (
-              <img
-                src={resolveAssetUrl('/assets/satellite.png')}
-                alt=""
-                loading="lazy"
-                decoding="async"
-                onError={() => setSatFailed(true)}
-                className={`h-auto w-full select-none transition-all duration-700 ${
-                  isDark
-                    ? 'opacity-82 drop-shadow-[0_10px_24px_rgba(0,0,0,0.75)]'
-                    : 'opacity-78 drop-shadow-[0_8px_18px_rgba(17,22,41,0.25)]'
-                }`}
-              />
-            ) : (
-              <div className="h-20 w-36 rounded-full border border-[var(--solar-line)] opacity-25" />
-            )}
-          </div>
-        </div>
-      </div>
-
-      {/* FOREGROUND ASYMMETRIC EDITORIAL LAYOUT */}
+      {/* FOREGROUND ASYMMETRIC EDITORIAL LAYOUT (Always above all planets at z-30) */}
       <div className="relative z-10 grid flex-1 grid-cols-1 items-start gap-6 pb-48 sm:pb-56 lg:grid-cols-12 lg:items-center lg:pb-0">
         {/* LEFT HERO EDITORIAL COLUMN (ORBIT Identity, Headline, Ridho Pangestu, Statement, CTA) */}
-        <div className="flex flex-col items-start lg:col-span-4">
+        <div className="pointer-events-auto flex flex-col items-start lg:col-span-4">
           <motion.div
             initial={{ opacity: 0, y: 12 }}
             animate={{ opacity: 1, y: 0 }}
@@ -613,7 +773,7 @@ export const HomeSection: React.FC<HomeSectionProps> = ({ onOpenOrbit, onNavigat
           initial={{ opacity: 0, y: 14 }}
           animate={{ opacity: 1, y: 0 }}
           transition={{ duration: 0.55, delay: 0.18, ease: [0.22, 1, 0.36, 1] }}
-          className="hidden lg:col-span-3 lg:flex lg:flex-col lg:items-end lg:self-end lg:pb-6"
+          className="pointer-events-auto hidden lg:col-span-3 lg:flex lg:flex-col lg:items-end lg:self-end lg:pb-6"
         >
           <p className="font-mono-tech mb-3 text-[10px] tracking-[0.26em] text-[var(--text-secondary)] uppercase">
             06 STASIUN ORBIT
@@ -656,7 +816,7 @@ export const HomeSection: React.FC<HomeSectionProps> = ({ onOpenOrbit, onNavigat
       </div>
 
       {/* BOTTOM HUD TELEMETRY STRIP (Mobile/Tablet: Master Reference 01/06 Peta Orbit Aktif progress strip; Desktop: full telemetry) */}
-      <div className="relative z-10 mt-3 flex flex-wrap items-center justify-between gap-3 border-t border-[var(--border-subtle)]/70 pt-3 sm:mt-4 sm:pt-3.5">
+      <div className="pointer-events-auto relative z-10 mt-3 flex flex-wrap items-center justify-between gap-3 border-t border-[var(--border-subtle)]/70 pt-3 sm:mt-4 sm:pt-3.5">
         {/* Mobile & Tablet (< lg) Master Reference progress bar */}
         <div className="flex w-full items-center justify-between gap-3 lg:hidden">
           <span className="font-mono-tech shrink-0 text-[10px] tracking-[0.22em] text-[var(--solar-gold)]">

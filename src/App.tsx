@@ -113,7 +113,11 @@ const PortfolioShell: React.FC = () => {
       />
 
       {/* Primary Page Content with Editorial Transitions */}
-      <main className="relative z-10 w-full">
+      <main
+        className={`relative w-full ${
+          activeSection === 'home' ? 'pointer-events-none z-30' : 'z-10'
+        }`}
+      >
         <AnimatePresence mode="wait">
           <motion.div
             key={matchedStation ? matchedStation.id : 'not-found'}
