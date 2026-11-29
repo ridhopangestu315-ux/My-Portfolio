@@ -132,19 +132,52 @@ export interface ProjectItem {
   sourceUrl: string | null;
 }
 
-export type SkillFocusLevel = 'Comfortable With' | 'Currently Learning' | 'Exploring';
+export type SkillCategoryId =
+  | 'programming-languages'
+  | 'web-development'
+  | 'database'
+  | 'design-editing'
+  | 'ai-creative-workflow'
+  | 'tools-collaboration'
+  | 'technology-systems';
+
+export type ConstellationAccent = 'gold' | 'blue' | 'violet';
+
+export interface ConstellationCoords {
+  /** Horizontal position percentage (0..100) inside the constellation observatory canvas */
+  x: number;
+  /** Vertical position percentage (0..100) inside the constellation observatory canvas */
+  y: number;
+}
 
 export interface SkillEntry {
+  id: string;
   name: string;
-  context: string;
-  focus: SkillFocusLevel;
+  /** Optional concise sky-map label when viewing all 7 constellations simultaneously */
+  shortLabel?: string;
+  /** Factual Indonesian description without unverified proficiency or achievement claims */
+  description: string;
+  /** Optional factual context note provided by the owner */
+  usageNote?: string;
+  /** Coordinates on the full multi-constellation sky map */
+  skyPos: ConstellationCoords;
+  /** Coordinates when focused on this single category constellation */
+  focusPos: ConstellationCoords;
+  /** Visual star point weight (aesthetic celestial hierarchy, not proficiency level) */
+  starSize?: 'sm' | 'md' | 'lg';
 }
 
 export interface SkillCategory {
-  id: string;
+  id: SkillCategoryId;
   index: string;
   title: string;
+  shortTitle: string;
   statement: string;
+  accent: ConstellationAccent;
+  /** Hub coordinates for compact mobile overview map */
+  hubPos: ConstellationCoords;
+  /** Index pairs connecting stars into a constellation pattern */
+  connections: Array<[number, number]>;
   items: SkillEntry[];
 }
 
