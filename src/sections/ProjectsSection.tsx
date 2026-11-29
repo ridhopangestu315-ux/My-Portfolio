@@ -1,379 +1,322 @@
 import React, { useMemo, useState } from 'react';
-import { ArrowUpRight, Code2, Eye } from 'lucide-react';
+import { AnimatePresence, motion } from 'framer-motion';
+import { ArrowLeft, ArrowRight, Layers, RotateCcw } from 'lucide-react';
+import { useNavigate } from 'react-router-dom';
 import { EditorialReveal } from '../components/EditorialReveal';
 import { ProjectInspectorModal } from '../components/ProjectInspectorModal';
+import { ProjectExhibitionCard } from '../components/works/ProjectExhibitionCard';
+import { WorksAtmosphere } from '../components/works/WorksAtmosphere';
+import { useTheme } from '../context/ThemeContext';
+import { NAV_STATIONS } from '../data/navigation';
 import { PROJECTS_DATA } from '../data/projects';
 import { ProjectCategory, ProjectItem } from '../types/portfolio';
-import { resolveAssetUrl } from '../utils/assetUrl';
 
-const FILTER_OPTIONS: Array<'ALL' | ProjectCategory> = [
-  'ALL',
-  'Web Application',
-  'Productivity & Interface',
-];
-
-/**
- * Honest editorial orbital plate rendered when an authentic project screenshot
- * has not yet been provided (avoids fabricated mock UI screenshots).
- */
-const ProjectVisualFrame: React.FC<{
-  project: ProjectItem;
-  aspectClass: string;
-}> = ({ project, aspectClass }) => {
-  const [imgFailed, setImgFailed] = useState(false);
-
-  if (project.image && !imgFailed) {
-    return (
-      <img
-        src={resolveAssetUrl(project.image)}
-        alt={project.imageAlt}
-        loading="lazy"
-        decoding="async"
-        onError={() => setImgFailed(true)}
-        className={`${aspectClass} w-full object-cover transition-transform duration-700 ease-out group-hover:scale-[1.03] motion-reduce:transition-none motion-reduce:group-hover:scale-100`}
-      />
-    );
-  }
-
-  return (
-    <div
-      className={`${aspectClass} cosmic-glass relative flex w-full flex-col justify-between overflow-hidden p-6 sm:p-9`}
-    >
-      {/* Architectural orbital blueprint backdrop */}
-      <svg
-        viewBox="0 0 640 400"
-        aria-hidden="true"
-        className="pointer-events-none absolute inset-0 h-full w-full opacity-75"
-      >
-        <ellipse
-          cx="320"
-          cy="200"
-          rx="250"
-          ry="112"
-          fill="none"
-          stroke="var(--orbit-track)"
-          strokeWidth="1"
-          transform={project.number === '01' ? 'rotate(-10 320 200)' : 'rotate(12 320 200)'}
-        />
-        <ellipse
-          cx="320"
-          cy="200"
-          rx="165"
-          ry="74"
-          fill="none"
-          stroke="var(--orbit-track-soft)"
-          strokeWidth="1"
-          strokeDasharray="3 7"
-          transform={project.number === '01' ? 'rotate(-10 320 200)' : 'rotate(12 320 200)'}
-        />
-        <line x1="0" y1="200" x2="640" y2="200" stroke="var(--grid-line)" strokeWidth="1" />
-        <line x1="320" y1="0" x2="320" y2="400" stroke="var(--grid-line)" strokeWidth="1" />
-        <circle cx="320" cy="200" r="6" fill="var(--solar-gold)" />
-      </svg>
-
-      <div className="relative z-10 flex items-center justify-between gap-4">
-        <span className="font-mono-tech text-[11px] tracking-[0.24em] text-[var(--solar-gold)] uppercase">
-          EXHIBIT {project.number}
-        </span>
-        <span className="font-mono-tech border border-[var(--solar-line)] bg-[var(--solar-soft)] px-2.5 py-1 text-[10px] tracking-[0.18em] text-[var(--text-primary)] uppercase">
-          {project.status}
-        </span>
-      </div>
-
-      <div className="relative z-10 my-auto max-w-md">
-        <p className="font-display text-2xl font-medium tracking-[-0.02em] text-[var(--text-primary)] sm:text-3xl">
-          {project.title}
-        </p>
-        <p className="font-mono-tech mt-2 text-[11px] tracking-[0.16em] text-[var(--text-muted)] uppercase">
-          AUTHENTIC VISUAL CAPTURE PENDING · {project.category}
-        </p>
-      </div>
-
-      <div className="relative z-10 flex items-center justify-between border-t border-[var(--border-subtle)] pt-3.5">
-        <span className="font-mono-tech text-[10px] tracking-[0.18em] text-[var(--text-muted)] uppercase">
-          UPDATE image IN src/data/projects.ts
-        </span>
-        <span className="font-mono-tech text-[10px] tracking-[0.2em] text-[var(--solar-gold)] uppercase">
-          {project.stack.slice(0, 2).join(' · ')}
-        </span>
-      </div>
-    </div>
-  );
-};
+type FilterValue = 'ALL' | ProjectCategory;
 
 export const ProjectsSection: React.FC = () => {
-  const [selectedCategory, setSelectedCategory] = useState<'ALL' | ProjectCategory>('ALL');
+  const { theme } = useTheme();
+  const isDark = theme === 'dark';
+  const navigate = useNavigate();
+
+  const [selectedCategory, setSelectedCategory] = useState<FilterValue>('ALL');
   const [inspectedProject, setInspectedProject] = useState<ProjectItem | null>(null);
+
+  // Build filter pills strictly from categories that actually exist in PROJECTS_DATA (no zero-count pills)
+  const filterOptions = useMemo(() => {
+    const counts = new Map<ProjectCategory, number>();
+    for (const item of PROJECTS_DATA) {
+      counts.set(item.category, (counts.get(item.category) ?? 0) + 1);
+    }
+
+    const categories: Array<{ value: FilterValue; label: string; count: number }> = [
+      { value: 'ALL', label: 'Semua', count: PROJECTS_DATA.length },
+    ];
+
+    counts.forEach((count, category) => {
+      if (count > 0) {
+        categories.push({ value: category, label: category, count });
+      }
+    });
+
+    return categories;
+  }, []);
 
   const visibleProjects = useMemo(() => {
     if (selectedCategory === 'ALL') return PROJECTS_DATA;
-    return PROJECTS_DATA.filter((p) => p.category === selectedCategory);
+    return PROJECTS_DATA.filter((project) => project.category === selectedCategory);
   }, [selectedCategory]);
 
-  const renderProjectActions = (project: ProjectItem) => (
-    <div className="mt-6 flex flex-wrap items-center gap-5">
-      <button
-        type="button"
-        onClick={() => setInspectedProject(project)}
-        className="group inline-flex cursor-pointer items-center gap-2 rounded-sm text-xs font-medium tracking-[0.18em] text-[var(--text-primary)] uppercase transition-colors hover:text-[var(--solar-gold)] focus:outline-none focus-visible:ring-2 focus-visible:ring-[var(--solar-gold)]"
-      >
-        <Eye aria-hidden="true" className="h-3.5 w-3.5 text-[var(--solar-gold)]" />
-        <span>INSPECT WORK</span>
-      </button>
-
-      {project.liveUrl && (
-        <a
-          href={project.liveUrl}
-          target="_blank"
-          rel="noreferrer"
-          className="inline-flex items-center gap-1.5 rounded-sm text-xs tracking-[0.16em] text-[var(--text-secondary)] uppercase transition-colors hover:text-[var(--solar-gold)] focus:outline-none focus-visible:ring-2 focus-visible:ring-[var(--solar-gold)]"
-        >
-          <span>VIEW PROJECT</span>
-          <ArrowUpRight aria-hidden="true" className="h-3.5 w-3.5" />
-        </a>
-      )}
-
-      {project.sourceUrl && (
-        <a
-          href={project.sourceUrl}
-          target="_blank"
-          rel="noreferrer"
-          className="inline-flex items-center gap-1.5 rounded-sm text-xs tracking-[0.16em] text-[var(--text-muted)] uppercase transition-colors hover:text-[var(--text-primary)] focus:outline-none focus-visible:ring-2 focus-visible:ring-[var(--solar-gold)]"
-        >
-          <Code2 aria-hidden="true" className="h-3.5 w-3.5" />
-          <span>SOURCE</span>
-        </a>
-      )}
-    </div>
-  );
-
-  const renderPreviewButton = (project: ProjectItem, aspectClass: string) => (
-    <button
-      type="button"
-      onClick={() => setInspectedProject(project)}
-      aria-label={`Inspect ${project.title}`}
-      className="relative block w-full cursor-pointer overflow-hidden border border-[var(--border-subtle)] bg-[var(--bg-elevated)] text-left transition-colors duration-300 group-hover:border-[var(--solar-line)] focus:outline-none focus-visible:ring-2 focus-visible:ring-[var(--solar-gold)]"
-    >
-      <ProjectVisualFrame project={project} aspectClass={aspectClass} />
-      <span
-        aria-hidden="true"
-        className="cosmic-glass font-mono-tech pointer-events-none absolute bottom-3.5 right-3.5 inline-flex translate-y-1 items-center gap-1.5 border border-[var(--solar-line)] px-3 py-1.5 text-[10px] tracking-[0.2em] text-[var(--text-primary)] uppercase opacity-0 transition-[opacity,transform] duration-200 group-hover:translate-y-0 group-hover:opacity-100 group-focus-within:translate-y-0 group-focus-within:opacity-100 motion-reduce:transition-none"
-      >
-        <Eye className="h-3 w-3 text-[var(--solar-gold)]" />
-        <span>INSPECT CASE STUDY</span>
-      </span>
-    </button>
-  );
-
-  const renderExhibitionPlate = (
-    project: ProjectItem,
-    aspectClass: string,
-    layout: 'featured' | 'offset'
-  ) => {
-    if (layout === 'featured') {
-      return (
-        <article className="group grid grid-cols-1 items-end gap-8 lg:grid-cols-12 lg:gap-12">
-          <div className="lg:col-span-8">{renderPreviewButton(project, aspectClass)}</div>
-
-          <div className="flex flex-col justify-between lg:col-span-4">
-            <div>
-              <div className="flex items-center justify-between gap-2">
-                <span className="font-mono-tech text-xs tracking-[0.24em] text-[var(--solar-gold)]">
-                  {project.number} / {project.category.toUpperCase()}
-                </span>
-                <span className="font-mono-tech text-[11px] text-[var(--text-muted)]">
-                  {project.status}
-                </span>
-              </div>
-
-              <h2 className="font-display mt-4 text-2xl leading-[1.15] font-medium tracking-[-0.02em] text-[var(--text-primary)] sm:text-3xl">
-                {project.title}
-              </h2>
-
-              <p className="mt-4 text-sm leading-[1.78] text-[var(--text-secondary)]">
-                {project.summary}
-              </p>
-
-              <div className="mt-5 flex flex-wrap gap-x-4 gap-y-1.5">
-                {project.stack.map((tech) => (
-                  <span
-                    key={tech}
-                    className="font-mono-tech text-[11px] text-[var(--text-muted)]"
-                  >
-                    {tech}
-                  </span>
-                ))}
-              </div>
-            </div>
-
-            {renderProjectActions(project)}
-          </div>
-        </article>
-      );
-    }
-
-    return (
-      <article className="group grid grid-cols-1 items-center gap-8 lg:grid-cols-12 lg:gap-12">
-        <div className="order-2 lg:order-1 lg:col-span-5">
-          <div className="flex items-center justify-between gap-2">
-            <span className="font-mono-tech text-xs tracking-[0.24em] text-[var(--solar-gold)]">
-              {project.number} / {project.category.toUpperCase()}
-            </span>
-            <span className="font-mono-tech text-[11px] text-[var(--text-muted)]">
-              {project.status}
-            </span>
-          </div>
-
-          <h2 className="font-display mt-4 text-2xl leading-[1.16] font-medium tracking-[-0.02em] text-[var(--text-primary)] sm:text-[1.85rem]">
-            {project.title}
-          </h2>
-
-          <p className="mt-4 max-w-md text-sm leading-[1.78] text-[var(--text-secondary)]">
-            {project.summary}
-          </p>
-
-          <div className="mt-5 flex flex-wrap gap-x-4 gap-y-1.5">
-            {project.stack.map((tech) => (
-              <span
-                key={tech}
-                className="font-mono-tech text-[11px] text-[var(--text-muted)]"
-              >
-                {tech}
-              </span>
-            ))}
-          </div>
-
-          {renderProjectActions(project)}
-        </div>
-
-        <div className="order-1 lg:order-2 lg:col-span-7">
-          {renderPreviewButton(project, aspectClass)}
-        </div>
-      </article>
-    );
-  };
+  const prevStation = NAV_STATIONS.find((s) => s.id === 'about');
+  const nextStation = NAV_STATIONS.find((s) => s.id === 'skills');
 
   return (
     <section
-      aria-label="Works"
-      className="mx-auto min-h-[100dvh] w-full max-w-7xl px-5 pb-16 pt-28 sm:px-9 sm:pt-32 lg:px-14"
+      aria-label="Karya"
+      className="relative flex min-h-[100dvh] w-full flex-col justify-between overflow-x-clip px-5 pb-20 pt-24 sm:px-9 sm:pt-28 lg:px-14 lg:pb-24 lg:pt-28"
     >
-      {/* Exhibition Header */}
-      <EditorialReveal immediate>
-        <div className="hairline-b pb-8">
-          <div className="flex flex-col justify-between gap-6 lg:flex-row lg:items-end">
+      {/* Dedicated Cosmic Project Exhibition Background */}
+      <WorksAtmosphere />
+
+      {/* Main Two-Area Cosmic Exhibition Stage */}
+      <div className="relative z-10 mx-auto my-auto w-full max-w-7xl py-3 lg:py-4">
+        <div className="grid grid-cols-1 items-start gap-10 lg:grid-cols-12 lg:gap-10 xl:gap-12">
+          {/* LEFT AREA: Editorial Intro, Luminous Orbital Divider & Data-Driven Category Filters */}
+          <EditorialReveal immediate className="lg:col-span-4 lg:pt-3">
             <div>
-              <p className="font-mono-tech text-[11px] tracking-[0.26em] text-[var(--solar-gold)] uppercase">
-                03 — WORKS / DIGITAL PROJECT EXHIBITION
+              {/* Eyebrow */}
+              <p className="font-mono-tech flex items-center gap-2 text-[11px] tracking-[0.28em] text-[var(--solar-gold)] uppercase">
+                <span
+                  aria-hidden="true"
+                  className="inline-block h-1.5 w-1.5 rounded-full bg-[var(--solar-gold)] shadow-[0_0_8px_var(--solar-gold)]"
+                />
+                <span>KARYA SAYA</span>
               </p>
-              <h1 className="font-display mt-4 text-[clamp(2.2rem,5vw,4.3rem)] leading-[1.02] font-medium tracking-[-0.03em] text-[var(--text-primary)]">
-                Selected{' '}
-                <span className="font-editorial font-normal italic text-[var(--solar-gold)]">
-                  works
-                </span>{' '}
-                &amp; active builds.
+
+              {/* Editorial Display Headline */}
+              <h1 className="font-editorial mt-3 text-[clamp(3rem,6.2vw,4.75rem)] leading-[0.96] font-normal italic tracking-[0.01em] text-[var(--text-primary)]">
+                KARYA
+                <span className="text-[var(--solar-gold)] not-italic">.</span>
               </h1>
-            </div>
 
-            <p className="max-w-sm text-sm leading-relaxed text-[var(--text-secondary)]">
-              An honest exhibition of active software builds. Update verified screenshots,
-              architecture notes, and repository links inside{' '}
-              <span className="font-mono-tech text-xs text-[var(--text-primary)]">
-                src/data/projects.ts
-              </span>
-              .
-            </p>
-          </div>
+              {/* Authentic Intro Copy */}
+              <p className="mt-5 max-w-sm text-[15px] leading-[1.78] text-[var(--text-secondary)]">
+                Beberapa hasil eksplorasi, latihan, dan proyek yang saya kerjakan selama proses
+                belajar.
+              </p>
 
-          {/* Minimalist Category Filter + Exhibit Counter */}
-          <div className="mt-8 flex flex-wrap items-center justify-between gap-4">
-            <div
-              role="group"
-              aria-label="Filter works by category"
-              className="flex flex-wrap items-center gap-2"
-            >
-              {FILTER_OPTIONS.map((category) => {
-                const active = selectedCategory === category;
-                return (
-                  <button
-                    key={category}
-                    type="button"
-                    aria-pressed={active}
-                    onClick={() => setSelectedCategory(category)}
-                    className={`font-mono-tech cursor-pointer border px-4 py-2 text-[11px] tracking-[0.18em] uppercase transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-[var(--solar-gold)] ${
-                      active
-                        ? 'border-[var(--solar-gold)] bg-[var(--solar-soft)] text-[var(--text-primary)]'
-                        : 'border-[var(--border-subtle)] text-[var(--text-muted)] hover:border-[var(--border-strong)] hover:text-[var(--text-primary)]'
-                    }`}
-                  >
-                    {category}
-                  </button>
-                );
-              })}
-            </div>
+              {/* Decorative Luminous Orbital Divider with Star Flare */}
+              <div
+                aria-hidden="true"
+                className="relative my-7 flex max-w-[290px] items-center"
+              >
+                <span
+                  className="h-px flex-1"
+                  style={{
+                    background: isDark
+                      ? 'linear-gradient(90deg, rgba(248, 206, 116, 0.08) 0%, rgba(248, 206, 116, 0.72) 100%)'
+                      : 'linear-gradient(90deg, rgba(154, 101, 24, 0.08) 0%, rgba(154, 101, 24, 0.6) 100%)',
+                  }}
+                />
+                <span className="relative mx-2.5 flex h-3 w-3 items-center justify-center">
+                  <span
+                    className="absolute inset-0 rounded-full blur-[4px]"
+                    style={{ backgroundColor: 'var(--solar-gold)', opacity: isDark ? 0.72 : 0.36 }}
+                  />
+                  <span className="relative h-2 w-2 rotate-45 bg-[var(--solar-bright)]" />
+                </span>
+                <span
+                  className="h-px flex-1"
+                  style={{
+                    background: isDark
+                      ? 'linear-gradient(90deg, rgba(248, 206, 116, 0.72) 0%, rgba(248, 206, 116, 0.08) 100%)'
+                      : 'linear-gradient(90deg, rgba(154, 101, 24, 0.6) 0%, rgba(154, 101, 24, 0.08) 100%)',
+                  }}
+                />
+              </div>
 
-            <span
-              aria-live="polite"
-              data-testid="projects-count"
-              className="font-mono-tech text-[11px] tracking-[0.2em] text-[var(--text-muted)] uppercase"
-            >
-              {String(visibleProjects.length).padStart(2, '0')}{' '}
-              {visibleProjects.length === 1 ? 'EXHIBIT' : 'EXHIBITS'}
-            </span>
-          </div>
-        </div>
-      </EditorialReveal>
+              {/* Category Filter Header + Live Result Counter */}
+              <div className="flex items-center justify-between gap-3">
+                <div className="flex items-center gap-2.5">
+                  <Layers aria-hidden="true" className="h-4 w-4 text-[var(--solar-gold)]" />
+                  <h2 className="font-display text-sm font-semibold tracking-[0.02em] text-[var(--text-primary)]">
+                    Kategori
+                  </h2>
+                </div>
 
-      {/* Asymmetric Digital Exhibition */}
-      {visibleProjects.length === 0 ? (
-        <div
-          role="status"
-          data-testid="projects-empty-state"
-          className="cosmic-glass mt-14 border border-[var(--border-subtle)] px-6 py-12 sm:px-10 sm:py-16"
-        >
-          <p className="font-mono-tech text-[10px] tracking-[0.24em] text-[var(--solar-gold)] uppercase">
-            00 — NO MATCHING EXHIBITS
-          </p>
-          <h2 className="font-display mt-3 text-xl font-medium tracking-[-0.02em] text-[var(--text-primary)] sm:text-2xl">
-            No works recorded under{' '}
-            <span className="font-editorial font-normal italic text-[var(--solar-gold)]">
-              {selectedCategory}.
-            </span>
-          </h2>
-          <p className="mt-3 max-w-md text-sm leading-relaxed text-[var(--text-secondary)]">
-            There are currently no projects matching this filter. Select another category or return
-            to the full exhibition.
-          </p>
-          {selectedCategory !== 'ALL' && (
-            <button
-              type="button"
-              onClick={() => setSelectedCategory('ALL')}
-              className="font-mono-tech mt-6 inline-flex cursor-pointer items-center border border-[var(--border-strong)] px-4 py-2 text-[10px] tracking-[0.2em] text-[var(--text-primary)] uppercase transition-colors hover:border-[var(--solar-gold)] hover:text-[var(--solar-gold)] focus:outline-none focus-visible:ring-2 focus-visible:ring-[var(--solar-gold)]"
-            >
-              SHOW ALL WORKS
-            </button>
-          )}
-        </div>
-      ) : (
-        <div className="mt-14 space-y-24 lg:mt-20 lg:space-y-28">
-          {visibleProjects.map((project, idx) => (
-            <EditorialReveal
-              key={project.id}
-              immediate={idx === 0}
-              delay={idx === 0 ? 0.05 : 0.08}
-              className={idx > 0 ? 'hairline-t pt-20' : ''}
-            >
-              {renderExhibitionPlate(
-                project,
-                idx === 0 ? 'aspect-[16/10]' : 'aspect-[4/3]',
-                idx % 2 === 0 ? 'featured' : 'offset'
+                <span
+                  aria-live="polite"
+                  data-testid="projects-count"
+                  className="font-mono-tech text-[10.5px] tracking-[0.2em] text-[var(--text-muted)] uppercase"
+                >
+                  {String(visibleProjects.length).padStart(2, '0')} KARYA
+                </span>
+              </div>
+
+              {/* Rounded Glass Pill Filters (Strictly Actual Data Categories) */}
+              <div
+                role="group"
+                aria-label="Filter proyek berdasarkan kategori"
+                className="mt-4 flex flex-wrap items-center gap-2.5"
+              >
+                {filterOptions.map((option) => {
+                  const isActive = selectedCategory === option.value;
+                  return (
+                    <button
+                      key={option.value}
+                      type="button"
+                      aria-pressed={isActive}
+                      data-works-filter={option.value}
+                      onClick={() => setSelectedCategory(option.value)}
+                      className={`inline-flex min-h-[40px] cursor-pointer items-center gap-1.5 rounded-full border px-4 py-2 text-xs font-medium transition-all duration-200 focus:outline-none focus-visible:ring-2 focus-visible:ring-[var(--solar-gold)] focus-visible:ring-offset-2 focus-visible:ring-offset-[var(--bg-primary)] ${
+                        isActive
+                          ? 'border-[var(--solar-bright)] bg-[var(--solar-bright)] font-semibold text-[var(--on-solar)] shadow-[0_0_24px_rgba(245,193,92,0.34)]'
+                          : isDark
+                            ? 'border-white/14 bg-[#0d1633]/72 text-[var(--text-secondary)] backdrop-blur-md hover:border-[var(--solar-line)] hover:text-[var(--text-primary)]'
+                            : 'border-[var(--border-strong)] bg-white/76 text-[var(--text-secondary)] backdrop-blur-md hover:border-[var(--solar-gold)] hover:text-[var(--text-primary)]'
+                      }`}
+                    >
+                      <span>{option.label}</span>
+                      <span
+                        className={`font-mono-tech text-[10.5px] ${
+                          isActive ? 'text-[var(--on-solar)]/80' : 'text-[var(--text-muted)]'
+                        }`}
+                      >
+                        ({option.count})
+                      </span>
+                    </button>
+                  );
+                })}
+              </div>
+
+              {/* Quick Reset Pill when a specific category is active */}
+              {selectedCategory !== 'ALL' && (
+                <button
+                  type="button"
+                  onClick={() => setSelectedCategory('ALL')}
+                  data-testid="works-reset-filter"
+                  className="font-mono-tech mt-3.5 inline-flex min-h-[36px] cursor-pointer items-center gap-1.5 rounded-full px-2.5 text-[10.5px] tracking-[0.18em] text-[var(--solar-gold)] uppercase transition-opacity hover:opacity-80 focus:outline-none focus-visible:ring-2 focus-visible:ring-[var(--solar-gold)]"
+                >
+                  <RotateCcw aria-hidden="true" className="h-3 w-3" />
+                  <span>Reset Filter</span>
+                </button>
               )}
-            </EditorialReveal>
-          ))}
-        </div>
-      )}
+            </div>
+          </EditorialReveal>
 
-      {/* Case Study Inspector Drawer */}
+          {/* RIGHT AREA: Large Cosmic Exhibition Project Cards */}
+          <div className="lg:col-span-8">
+            {visibleProjects.length === 0 ? (
+              <motion.div
+                initial={{ opacity: 0, y: 12 }}
+                animate={{ opacity: 1, y: 0 }}
+                transition={{ duration: 0.3 }}
+                role="status"
+                data-testid="projects-empty-state"
+                className={`rounded-[24px] border px-6 py-12 backdrop-blur-xl sm:px-10 sm:py-16 ${
+                  isDark
+                    ? 'border-white/14 bg-[#0b132b]/78'
+                    : 'border-[var(--border-strong)] bg-[#fdfaf3]/88'
+                }`}
+              >
+                <p className="font-mono-tech text-[10.5px] tracking-[0.24em] text-[var(--solar-gold)] uppercase">
+                  00 — TIDAK ADA KARYA YANG COCOK
+                </p>
+                <h2 className="font-display mt-3 text-xl font-medium tracking-[-0.02em] text-[var(--text-primary)] sm:text-2xl">
+                  Belum ada proyek pada kategori{' '}
+                  <span className="font-editorial font-normal italic text-[var(--solar-gold)]">
+                    {selectedCategory}.
+                  </span>
+                </h2>
+                <p className="mt-3 max-w-md text-sm leading-relaxed text-[var(--text-secondary)]">
+                  Saat ini belum ada karya yang sesuai dengan filter tersebut. Pilih kategori lain
+                  atau tampilkan seluruh proyek yang tersedia.
+                </p>
+                {selectedCategory !== 'ALL' && (
+                  <button
+                    type="button"
+                    onClick={() => setSelectedCategory('ALL')}
+                    className="font-mono-tech mt-6 inline-flex min-h-[40px] cursor-pointer items-center gap-2 rounded-full border border-[var(--solar-line)] bg-[var(--solar-soft)] px-5 py-2 text-[11px] tracking-[0.18em] text-[var(--text-primary)] uppercase transition-colors hover:border-[var(--solar-gold)] hover:text-[var(--solar-gold)] focus:outline-none focus-visible:ring-2 focus-visible:ring-[var(--solar-gold)]"
+                  >
+                    <RotateCcw aria-hidden="true" className="h-3.5 w-3.5" />
+                    <span>Tampilkan Semua Karya</span>
+                  </button>
+                )}
+              </motion.div>
+            ) : (
+              <div
+                data-testid="projects-showcase-grid"
+                className={`grid grid-cols-1 gap-6 xl:gap-7 ${
+                  visibleProjects.length === 1 ? 'md:max-w-xl' : 'md:grid-cols-2'
+                }`}
+              >
+                <AnimatePresence mode="popLayout">
+                  {visibleProjects.map((project, idx) => (
+                    <ProjectExhibitionCard
+                      key={project.id}
+                      project={project}
+                      index={idx}
+                      onInspect={setInspectedProject}
+                    />
+                  ))}
+                </AnimatePresence>
+              </div>
+            )}
+          </div>
+        </div>
+      </div>
+
+      {/* Bottom Orbital Station Pager Matching Visual Master Reference (Prev / Position Dots / Next) */}
+      <nav
+        aria-label="Navigasi stasiun Karya"
+        data-testid="works-bottom-nav"
+        className={`relative z-10 mx-auto mt-10 flex w-full max-w-7xl flex-wrap items-center justify-between gap-4 border-t pt-5 ${
+          isDark ? 'border-white/12' : 'border-[var(--border-subtle)]'
+        }`}
+      >
+        {prevStation && (
+          <button
+            type="button"
+            onClick={() => navigate(prevStation.path)}
+            data-testid="works-nav-prev"
+            className="group inline-flex min-h-[40px] cursor-pointer items-center gap-2.5 rounded-full px-2 py-1.5 text-sm font-medium text-[var(--text-secondary)] transition-colors hover:text-[var(--solar-gold)] focus:outline-none focus-visible:ring-2 focus-visible:ring-[var(--solar-gold)]"
+          >
+            <ArrowLeft
+              aria-hidden="true"
+              className="h-4 w-4 text-[var(--solar-gold)] transition-transform duration-200 group-hover:-translate-x-1"
+            />
+            <span>Ke Tentang Saya</span>
+          </button>
+        )}
+
+        {/* Center Orbital Position Indicator Dots (01–06, active 03 Karya) */}
+        <div
+          aria-label="Posisi stasiun: 03 Karya dari 06 stasiun"
+          className="order-3 flex w-full items-center justify-center gap-2.5 sm:order-none sm:w-auto"
+        >
+          {NAV_STATIONS.map((station) => {
+            const isCurrent = station.id === 'works';
+            return (
+              <button
+                key={station.id}
+                type="button"
+                onClick={() => navigate(station.path)}
+                aria-label={`${station.index} ${station.label}`}
+                aria-current={isCurrent ? 'page' : undefined}
+                title={`${station.index} ${station.label}`}
+                className="group flex h-7 w-7 cursor-pointer items-center justify-center rounded-full focus:outline-none focus-visible:ring-2 focus-visible:ring-[var(--solar-gold)]"
+              >
+                <span
+                  aria-hidden="true"
+                  className={`block rounded-full transition-all duration-200 ${
+                    isCurrent
+                      ? 'h-2.5 w-2.5 bg-[var(--solar-bright)] shadow-[0_0_12px_var(--solar-gold)]'
+                      : isDark
+                        ? 'h-1.5 w-1.5 bg-white/30 group-hover:bg-[var(--solar-gold)]'
+                        : 'h-1.5 w-1.5 bg-[var(--text-muted)]/45 group-hover:bg-[var(--solar-gold)]'
+                  }`}
+                />
+              </button>
+            );
+          })}
+        </div>
+
+        {nextStation && (
+          <button
+            type="button"
+            onClick={() => navigate(nextStation.path)}
+            data-testid="works-nav-next"
+            className="group inline-flex min-h-[40px] cursor-pointer items-center gap-2.5 rounded-full px-2 py-1.5 text-sm font-medium text-[var(--text-secondary)] transition-colors hover:text-[var(--solar-gold)] focus:outline-none focus-visible:ring-2 focus-visible:ring-[var(--solar-gold)]"
+          >
+            <span>Ke Keahlian</span>
+            <ArrowRight
+              aria-hidden="true"
+              className="h-4 w-4 text-[var(--solar-gold)] transition-transform duration-200 group-hover:translate-x-1"
+            />
+          </button>
+        )}
+      </nav>
+
+      {/* Accessible Cosmic Project Inspector Drawer */}
       <ProjectInspectorModal
         project={inspectedProject}
         onClose={() => setInspectedProject(null)}
