@@ -181,17 +181,30 @@ export interface SkillCategory {
   items: SkillEntry[];
 }
 
-export type TimelineKind = 'Education' | 'Organization' | 'Academic Activity' | 'Experience';
+export type TimelineKind =
+  | 'Perjalanan Akademik'
+  | 'Proses Belajar'
+  | 'Eksplorasi'
+  | 'Sedang Berlangsung'
+  | 'Rencana Berikutnya';
+
+export type JourneyPhaseStatus = 'recorded' | 'ongoing' | 'upcoming';
 
 export interface TimelineEntry {
   id: string;
   number: string;
+  /** Verified year or honest learning-stage marker (never fabricated dates) */
   period: string;
   kind: TimelineKind;
+  /** Visual distinction between verified history, ongoing learning, and future aspiration */
+  phase: JourneyPhaseStatus;
+  accent: ConstellationAccent;
   title: string;
+  shortTitle: string;
   organization: string;
-  location: string;
-  isPlaceholder: boolean;
+  location?: string;
+  isPlaceholder?: boolean;
   summary: string;
   highlights: string[];
+  tags: string[];
 }

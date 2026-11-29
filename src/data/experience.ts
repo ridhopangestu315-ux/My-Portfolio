@@ -1,56 +1,123 @@
 import { TimelineEntry } from '../types/portfolio';
 
 /**
- * ORBITAL TIMELINE — LEARNING JOURNEY DATA
- * Transparent editable placeholders only — no fabricated jobs, certificates, or awards.
- * Update src/data/experience.ts with your verified educational and learning milestones.
+ * COSMIC JOURNEY TIMELINE — DATA PERJALANAN RIDHO PANGESTU
+ *
+ * Seluruh tahapan disusun secara jujur berdasarkan fakta yang diketahui:
+ * - Mahasiswa Informatika di Institut Teknologi Adhi Tama Surabaya (ITATS) sejak 2024.
+ * - Proses belajar dan eksplorasi teknologi, desain, editing, serta AI masih berlangsung.
+ * - Tidak mengarang semester, IPK, tahun lulus, pengalaman kerja, magang, organisasi,
+ *   prestasi, sertifikasi, ataupun tanggal kegiatan yang belum dikonfirmasi.
  */
 export const EXPERIENCE_DATA: TimelineEntry[] = [
   {
     id: 'journey-01',
     number: '01',
-    period: '[Start Year] — Present',
-    kind: 'Education',
-    title: 'Bachelor of Informatics (Undergraduate)',
-    organization: '[University / Institution Name]',
-    location: '[City, Country]',
-    isPlaceholder: true,
+    period: '2024',
+    kind: 'Perjalanan Akademik',
+    phase: 'recorded',
+    accent: 'gold',
+    title: '2024 — Memulai Perjalanan Informatika',
+    shortTitle: 'Awal Informatika',
+    organization: 'Institut Teknologi Adhi Tama Surabaya (ITATS)',
+    location: 'Surabaya, Indonesia',
     summary:
-      'Undergraduate Informatics study building a foundation in computer science, algorithms, software engineering, and interface development.',
+      'Memulai perjalanan akademik di bidang Informatika dan mulai mengenal berbagai konsep teknologi, pemrograman, serta pengembangan perangkat lunak.',
     highlights: [
-      '[Replace with verified core coursework — e.g. Algorithms, Software Engineering, Database Systems]',
-      '[Replace with verified academic track or personal learning focus]',
+      'Menempuh studi sebagai Mahasiswa Informatika di Institut Teknologi Adhi Tama Surabaya (ITATS).',
+      'Membangun fondasi awal dalam memahami logika komputasi, dasar pemrograman, dan dunia teknologi digital.',
     ],
+    tags: ['Informatika', 'ITATS', '2024'],
   },
   {
     id: 'journey-02',
     number: '02',
-    period: '[Year] — Present',
-    kind: 'Academic Activity',
-    title: 'Independent Web & Interface Studies',
-    organization: 'Self-Directed Learning',
-    location: '[Location]',
-    isPlaceholder: true,
+    period: 'Proses Belajar',
+    kind: 'Proses Belajar',
+    phase: 'ongoing',
+    accent: 'blue',
+    title: 'Eksplorasi Teknologi & Pemrograman',
+    shortTitle: 'Eksplorasi Teknologi',
+    organization: 'Pembelajaran Mandiri & Perkuliahan',
     summary:
-      'Ongoing hands-on exploration of React, TypeScript, design systems, and accessible web architecture through personal prototypes such as Planify and To-Do Dashboard.',
+      'Mempelajari dasar bahasa pemrograman, pengembangan web, basis data, serta pengenalan sistem secara bertahap. Seluruh bidang ini masih terus saya pelajari dan dalami.',
     highlights: [
-      'Practicing modular frontend engineering, semantic accessibility, and responsive visual craft.',
-      '[Add verified learning milestones or remove/replace inside src/data/experience.ts]',
+      'Bahasa Pemrograman: mulai mempelajari dan melatih dasar JavaScript, PHP, Java, Python, serta C++.',
+      'Pengembangan Web & Basis Data: mengenal HTML, CSS, React, MySQL, dan SQL dalam latihan pengembangan antarmuka serta data.',
+      'Perangkat & Sistem: mulai membiasakan penggunaan Git dan GitHub, serta mengenal MATLAB, Linux, dan dasar Networking.',
     ],
+    tags: ['Bahasa Pemrograman', 'Pengembangan Web', 'Basis Data', 'Teknologi dan Sistem'],
   },
   {
     id: 'journey-03',
     number: '03',
-    period: '[Year] — [Year]',
-    kind: 'Organization',
-    title: '[Editable Slot — Campus Organization / Community]',
-    organization: '[Organization Name — Remove if not applicable]',
-    location: '[Campus / Location]',
-    isPlaceholder: true,
+    period: 'Eksplorasi',
+    kind: 'Eksplorasi',
+    phase: 'ongoing',
+    accent: 'gold',
+    title: 'Kreativitas Digital: Desain & Editing',
+    shortTitle: 'Kreativitas Digital',
+    organization: 'Eksplorasi Visual & Audiovisual',
     summary:
-      'Reserved chronological slot for verified campus organizations or technical study communities.',
+      'Selain teknologi, saya juga tertarik mengeksplorasi desain visual dan editing sebagai bagian dari proses kreatif.',
     highlights: [
-      '[Add only verified responsibilities or remove this placeholder entry in src/data/experience.ts]',
+      'Menggunakan Figma dan Canva untuk mengeksplorasi tata letak antarmuka, komposisi visual, dan materi desain.',
+      'Mempelajari editing video, motion graphics, dan penyusunan konten audiovisual melalui Alight Motion serta CapCut.',
     ],
+    tags: ['Figma', 'Canva', 'Alight Motion', 'CapCut'],
+  },
+  {
+    id: 'journey-04',
+    number: '04',
+    period: 'Eksplorasi',
+    kind: 'Eksplorasi',
+    phase: 'ongoing',
+    accent: 'violet',
+    title: 'Kolaborasi dengan AI dalam Proses Kreatif',
+    shortTitle: 'Kolaborasi AI',
+    organization: 'Alur Kerja Berbantuan AI',
+    summary:
+      'Saya mulai memanfaatkan AI sebagai alat bantu untuk mengeksplorasi ide, mengembangkan konsep desain, memahami teknologi, dan membantu proses penyelesaian tugas.',
+    highlights: [
+      'Menjadikan AI sebagai rekan kolaborasi saat menggali sudut pandang baru dan menyusun arahan konsep desain.',
+      'Memanfaatkan AI untuk membantu memahami materi teknis serta mendukung alur kerja belajar sehari-hari.',
+    ],
+    tags: ['Eksplorasi Ide', 'Konsep Desain', 'Alur Kerja AI'],
+  },
+  {
+    id: 'journey-05',
+    number: '05',
+    period: 'Sedang Berlangsung',
+    kind: 'Sedang Berlangsung',
+    phase: 'ongoing',
+    accent: 'blue',
+    title: 'Fokus Saat Ini',
+    shortTitle: 'Fokus Saat Ini',
+    organization: 'Proses Belajar Berkelanjutan',
+    summary:
+      'Saat ini saya masih terus belajar, mencoba berbagai teknologi, dan memperdalam kemampuan yang telah saya eksplorasi. Saya percaya proses belajar merupakan bagian penting dari perkembangan diri.',
+    highlights: [
+      'Terus melatih ulang dasar-dasar Informatika, pemrograman, dan pengembangan web yang masih memerlukan pendalaman lebih lanjut.',
+      'Menjaga keseimbangan antara pembelajaran teknis, kreativitas desain-editing, dan adaptasi terhadap perkembangan teknologi.',
+    ],
+    tags: ['Sedang Berlangsung', 'Pendalaman Kemampuan', 'Eksplorasi'],
+  },
+  {
+    id: 'journey-06',
+    number: '06',
+    period: 'Rencana Berikutnya',
+    kind: 'Rencana Berikutnya',
+    phase: 'upcoming',
+    accent: 'gold',
+    title: 'Langkah Berikutnya',
+    shortTitle: 'Langkah Berikutnya',
+    organization: 'Aspirasi & Arah Pengembangan Diri',
+    summary:
+      'Terus belajar, memperluas eksplorasi teknologi, dan mengembangkan kemampuan untuk menghasilkan karya digital yang lebih baik.',
+    highlights: [
+      'Memperdalam pemahaman pengembangan perangkat lunak dan desain antarmuka secara bertahap dan konsisten.',
+      'Mengolah berbagai ide yang dieksplorasi menjadi karya digital yang fungsional, rapi, dan bermanfaat.',
+    ],
+    tags: ['Aspirasi', 'Rencana Berikutnya', 'Karya Digital'],
   },
 ];
